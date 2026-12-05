@@ -82,14 +82,14 @@
   const MSG = {
     network: "Can't reach the accounts server. Check your connection and try again.",
     bad_username: 'Usernames are 3–20 letters, numbers or _.',
-    username_taken: 'That username is taken — try another.',
+    username_taken: 'That username is taken. Try another.',
     bad_credentials: 'Wrong username or password.',
     bad_recovery: "Those recovery words don't match that username.",
     creations_full: "You've hit the 300-creation limit. Delete some to save more.",
-    not_held: "That Nuddie isn't in your verified wallet.",
+    not_held: "That Nuddies piece isn't in your verified wallet.",
     no_wallet: 'Verify a wallet first.',
     bad_signature: "The wallet signature didn't check out. Try again.",
-    challenge_expired: 'That took too long — try again.',
+    challenge_expired: 'That took too long. Try again.',
     wallet_taken: 'That wallet is already linked to another Atelier account.',
     holdings_unavailable: 'Holdings are switched off right now.',
     holdings_upstream: "Couldn't load your Nuddies right now. Try again shortly.",
@@ -270,7 +270,7 @@
         <form id="acAuthForm" novalidate>
           <label for="acUser">Username</label>
           <input id="acUser" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required>
-          <p class="ac-help" data-up>3–20 letters, numbers or _. It's public on your profile — don't use your real name.</p>
+          <p class="ac-help" data-up>3–20 letters, numbers or _. It's public on your profile, so don't use your real name.</p>
           <label for="acPass">Password</label>
           <input id="acPass" type="password" autocomplete="current-password" maxlength="128" required>
           <div class="ac-meter" data-up aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -456,7 +456,7 @@
   function paintMeter() {
     const s = strength($('acPass').value);
     document.querySelectorAll('#acAuthForm .ac-meter i').forEach((i, k) => i.classList.toggle('on', k < s));
-    $('acPassHelp').textContent = $('acPass').value ? ['Too short — 12 characters minimum.', 'Okay.', 'Good.', 'Strong.', 'Very strong.'][s] : 'At least 12 characters. A few random words works well.';
+    $('acPassHelp').textContent = $('acPass').value ? ['Too short. 12 characters minimum.', 'Okay.', 'Good.', 'Strong.', 'Very strong.'][s] : 'At least 12 characters. A few random words works well.';
   }
   async function getPowSolution() {
     const ch = await api('GET', '/v1/pow', null, false);
@@ -504,20 +504,20 @@
   }
   function kitText() {
     const { username, words } = pendingWords;
-    return 'Nuddies Atelier — recovery kit\n\nUsername: ' + username + '\n\n' + words.map((w, i) => (i + 1) + '. ' + w).join('\n') +
+    return 'Nuddies Atelier · recovery kit\n\nUsername: ' + username + '\n\n' + words.map((w, i) => (i + 1) + '. ' + w).join('\n') +
       '\n\nKeep this private and offline. Anyone with these words and your username can reset your password.\nhttps://atelier.nuddiesnwo.xyz\n';
   }
 
   // ---------------------------------------------------------------- recover view
   function paintRecCount() {
     const w = parseWords($('acRecWords').value), unknown = w.find((x) => !WORDSET.has(x));
-    $('acRecCount').textContent = unknown ? `“${unknown}” isn't a recovery word — check the spelling.` : `${Math.min(w.length, 99)} of 12 words`;
+    $('acRecCount').textContent = unknown ? `“${unknown}” isn't a recovery word. Check the spelling.` : `${Math.min(w.length, 99)} of 12 words`;
   }
   async function submitRecover(ev) {
     ev.preventDefault();
     const u = normUser($('acRecUser').value), words = parseWords($('acRecWords').value), p = $('acRecPass').value;
     const unknown = words.find((x) => !WORDSET.has(x));
-    const bad = checkUser(u) || (unknown ? `“${unknown}” isn't a recovery word — check the spelling.` : '') ||
+    const bad = checkUser(u) || (unknown ? `“${unknown}” isn't a recovery word. Check the spelling.` : '') ||
       (words.length !== 12 ? 'Enter all 12 recovery words, in order.' : '') || checkPass(p, u) ||
       (p !== $('acRecPass2').value ? "Passwords don't match." : '');
     if (bad) return setErr('acRecErr', bad);
@@ -693,7 +693,7 @@
       if (!address) throw Object.assign(new Error('x'), { code: 'bad_signature' });
       const ch = await api('GET', '/v1/wallet/challenge');
       $('acMsg').textContent = ch.message; $('acMsg').hidden = false;
-      busy('Approve the message in ' + name + ' — it is not a transaction.');
+      busy('Approve the message in ' + name + '. It is not a transaction.');
       const signed = await p.signMessage(enc.encode(ch.message), 'utf8');
       const sig = signed && signed.signature ? signed.signature : signed;
       busy('Verifying…');
@@ -708,13 +708,13 @@
 
   // ---------------------------------------------------------------- stage buttons
   async function saveCreation(asPfp) {
-    if (!session) return openAuth(asPfp ? 'Create a free account to wear this Nuddie as your PFP.' : 'Create a free account to keep your creations.');
+    if (!session) return openAuth(asPfp ? 'Create a free account to wear this goddess as your PFP.' : 'Create a free account to keep your creations.');
     try {
       const r = await api('POST', '/v1/creations', { combo: window.Atelier.combo() });
       if (!r.existed && ME) ME.creations++;
       if (asPfp) {
         const p = await api('PUT', '/v1/pfp', { kind: 'creation', id: r.id });
-        ME.pfp = p.pfp; refreshChrome(); toast('This Nuddie is now your PFP.');
+        ME.pfp = p.pfp; refreshChrome(); toast('This goddess is now your PFP.');
       } else toast(r.existed ? 'Already in your creations.' : 'Saved to your creations.');
     } catch (e) { toast(message(e)); }
   }

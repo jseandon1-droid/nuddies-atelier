@@ -9,25 +9,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.workers.dev https://api.nuddiesnwo.xyz; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Nuddies · Atelier</title>
-<meta name="description" content="Build your goddess — the Nuddies trait generator." />
+<meta name="description" content="Build your goddess · the Nuddies trait generator." />
 <meta name="theme-color" content="#0B0A0F" />
 <!-- Link previews (X, iMessage, Discord, Telegram, Facebook, LinkedIn…). Absolute URLs are required. -->
 <link rel="canonical" href="https://atelier.nuddiesnwo.xyz/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Nuddies" />
 <meta property="og:url" content="https://atelier.nuddiesnwo.xyz/" />
-<meta property="og:title" content="Nuddies · Atelier — build your goddess" />
+<meta property="og:title" content="Nuddies · Atelier · build your goddess" />
 <meta property="og:description" content="Mix 1,125 Nuddies traits across 8 layers and save your goddess in full quality. Free, no wallet needed." />
 <meta property="og:image" content="https://atelier.nuddiesnwo.xyz/og-image.png?v=2" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Nuddies Atelier — three goddess portraits beside the Nuddies wordmark" />
+<meta property="og:image:alt" content="Nuddies Atelier · three goddess portraits beside the Nuddies wordmark" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Nuddies · Atelier — build your goddess" />
+<meta name="twitter:title" content="Nuddies · Atelier · build your goddess" />
 <meta name="twitter:description" content="Mix 1,125 Nuddies traits across 8 layers and save your goddess in full quality." />
 <meta name="twitter:image" content="https://atelier.nuddiesnwo.xyz/og-image.png?v=2" />
-<meta name="twitter:image:alt" content="Nuddies Atelier — three goddess portraits beside the Nuddies wordmark" />
+<meta name="twitter:image:alt" content="Nuddies Atelier · three goddess portraits beside the Nuddies wordmark" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="32x32" href="icons/v2/favicon-32.png" />
 <link rel="icon" type="image/svg+xml" href="icons/v2/nu.svg" />
@@ -219,7 +219,7 @@
   <header>
     <div class="brand">
       <h1>NUDDIES</h1>
-      <p>Atelier of the Nu World Order — build your goddess</p>
+      <p>Atelier of the Nu World Order · build your goddess</p>
     </div>
     <div class="hright">
       <div class="actions">
@@ -243,7 +243,7 @@
     <section>
       <div class="stage-wrap">
         <div class="frame">
-          <canvas id="stage" width="1000" height="1000" aria-label="Goddess preview"></canvas>
+          <canvas id="stage" width="1000" height="1000" aria-label="Your goddess"></canvas>
           <div id="shimmer"></div>
         </div>
         <div class="stage-actions">
@@ -303,10 +303,10 @@
     </div>
   </div>
 </div>
-<div class="sheet" id="saveSheet" hidden role="dialog" aria-modal="true" aria-label="Save your Nuddie">
+<div class="sheet" id="saveSheet" hidden role="dialog" aria-modal="true" aria-label="Save your goddess">
   <div class="sheet-card">
-    <img id="saveImg" alt="Your Nuddie, ready to save" />
-    <p class="sheet-hint" id="saveHint">Your Nuddie is ready</p>
+    <img id="saveImg" alt="Your goddess, ready to save" />
+    <p class="sheet-hint" id="saveHint">Your goddess is ready</p>
     <p class="sheet-meta">1000 × 1000 PNG · lossless · full quality</p>
     <div class="sheet-actions">
       <button class="btn btn--gold" id="saveShare" hidden>Save to Photos / Share</button>
@@ -433,7 +433,7 @@ function buildControls(){
     const panel=document.createElement('div'); panel.className='panel';
     const row=document.createElement('div'); row.className='cat'+(real?'':' empty'); row.dataset.cat=c.name;
     row.innerHTML='<div class="meta"><span class="caret">▼</span><div><div class="lbl"></div>'+
-      '<div class="val"><span class="name">—</span><span class="count"></span></div></div></div>'+
+      '<div class="val"><span class="name">·</span><span class="count"></span></div></div></div>'+
       '<div class="stepper"><button class="step" data-d="-1" '+(real?'':'disabled')+'>‹</button>'+
       '<button class="step" data-d="1" '+(real?'':'disabled')+'>›</button></div>';
     row.querySelector('.lbl').textContent=c.name;
@@ -467,7 +467,7 @@ function buildControls(){
 function liveText(){ return 'Live: '+CATS.filter(c=>c.options.some(o=>o.src)).map(c=>c.name+' \u00B7'+c.options.filter(o=>o.src).length).join('   '); }
 async function boot(){
   try{ M = await (await fetch('traits/manifest.json',{cache:'no-cache'})).json(); }
-  catch(e){ $('status').textContent='Could not load traits/manifest.json — serve this folder (https or localhost) instead of opening the file.'; return; }
+  catch(e){ $('status').textContent='Could not load traits/manifest.json: serve this folder (https or localhost) instead of opening the file.'; return; }
   SZ = M.canvas||1000; canvas.width=SZ; canvas.height=SZ;
   CATS = M.categories.map(cat=>({ name:cat.name, options:cat.options.map(o=>({ name:o.name, weight:o.weight, file:o.file||null,
     src: o.file ? 'layers/'+cat.name+'/'+o.file.replace(/\.png$/i,'.webp') : null,
@@ -521,8 +521,8 @@ function openSheet(out, msg){
   $('saveImg').src=saveURL;
   const link=$('saveLink'); link.href=saveURL; link.download=out.name;
   const sh=$('saveShare'); sh.hidden=!canShareFile(out.file);
-  sh.onclick=async()=>{ try{ await navigator.share({files:[out.file],title:'Nuddie'}); }catch(e){} };
-  $('saveHint').textContent=msg||(touch?'Press and hold the image to save it, or use a button below':'Your Nuddie is ready');
+  sh.onclick=async()=>{ try{ await navigator.share({files:[out.file],title:'Nuddies'}); }catch(e){} };
+  $('saveHint').textContent=msg||(touch?'Press and hold the image to save it, or use a button below':'Your goddess is ready');
   $('saveSheet').hidden=false;
 }
 $('saveClose').onclick=()=>{ $('saveSheet').hidden=true; };
@@ -558,7 +558,7 @@ const doSave=async()=>{
   // Phones: share sheet first, but only while the tap is still "live" — after a wait, the save
   // sheet's own buttons provide a fresh tap.
   if((touch||inApp) && !waited && canShareFile(out.file)){
-    try{ await navigator.share({files:[out.file],title:'Nuddie'}); return; }
+    try{ await navigator.share({files:[out.file],title:'Nuddies'}); return; }
     catch(e){ if(e&&e.name==='AbortError') return; }
   }
   if(touch||inApp){ openSheet(out); return; }

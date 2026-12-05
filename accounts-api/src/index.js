@@ -189,7 +189,7 @@ function inCollection(env, a) { return Array.isArray(a.grouping) && a.grouping.s
 function assetView(a) {
   const c = a.content || {}, files = Array.isArray(c.files) ? c.files : [];
   const image = httpsUrl(c.links && c.links.image) || httpsUrl(files[0] && files[0].uri);
-  return { mint: a.id, name: String((c.metadata && c.metadata.name) || 'Nuddie').slice(0, 80), image,
+  return { mint: a.id, name: String((c.metadata && c.metadata.name) || 'Nuddies').slice(0, 80), image,
     thumb: httpsUrl(files[0] && files[0].cdn_uri) || image };
 }
 
