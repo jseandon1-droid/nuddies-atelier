@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<!-- Content Security Policy: scripts only from this site, network calls only to this site and the
-     accounts API (workers.dev / api.nuddiesnwo.xyz), no plugins, no framing of forms. Even if
-     something slipped in, it could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.workers.dev https://api.nuddiesnwo.xyz; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<!-- Content Security Policy: scripts only from this site (the one inline script block is pinned by its
+     sha256: edit it and the hash must be recomputed), network calls only to this site and the
+     accounts API (the publish job of .github/workflows/accounts-api.yml writes its exact address
+     into connect-src next to api-config.json), no plugins, no framing of forms. Even if something
+     slipped in, it could not send data anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Lcw5yL1bPTrPwcuebpViasVaQ46m5r877JUWsW6BxEg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Nuddies · Atelier</title>
 <meta name="description" content="Build your goddess · the Nuddies trait generator." />
@@ -211,6 +213,11 @@
     .nu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
     .nu-cap{padding:9px 11px 11px;} .nu-cap .val{font-size:17px;}
   }
+  /* Phones: every control is at least 44 px to tap; same look, just a little larger. */
+  @media(max-width:860px),(pointer:coarse){
+    .step{width:44px;height:44px;font-size:16px;}
+    .stage-actions .btn,.nu-tabs .btn{min-height:44px;}
+  }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 </style>
 </head>
@@ -310,7 +317,7 @@
     <p class="sheet-meta">1000 × 1000 PNG · lossless · full quality</p>
     <div class="sheet-actions">
       <button class="btn btn--gold" id="saveShare" hidden>Save to Photos / Share</button>
-      <a class="btn btn--gold" id="saveLink" download="nuddie.png">↓ Download PNG</a>
+      <a class="btn btn--gold" id="saveLink" download="nuddies.png">↓ Download PNG</a>
       <button class="btn" id="saveClose">Close</button>
     </div>
   </div>
@@ -505,7 +512,7 @@ const inApp=/Twitter|FBAN|FBAV|Instagram|Line\/|Telegram|; wv\)/i.test(navigator
 const touch=matchMedia('(pointer: coarse)').matches;
 let saveURL=null;
 function stamp(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
-  return 'nuddie-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.png'; }
+  return 'nuddies-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.png'; }
 function exportPNG(sel){
   ctx.clearRect(0,0,SZ,SZ); if(!bgActive()) backdrop(); sel.forEach(im=>ctx.drawImage(im,0,0,SZ,SZ));
   const url=canvas.toDataURL('image/png');             // lossless PNG at full canvas size

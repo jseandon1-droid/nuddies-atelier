@@ -1,7 +1,9 @@
 /* Nuddies Atelier — Collection lookup (F-13). Find any Nuddie by number or name.
    Data: collection/nuddies.json, one row per Nuddie, pulled once from the chain:
      [name, number|0, givenName|"", oneOfOneSet|"", rarityRank|0, [[trait,value]…], mint]
-   Art:  collection/thumbs/<mint>.webp (grid) and collection/art/<mint>.webp (detail).
+   Art:  collection/thumbs/<mint>.webp (400 px) and collection/art/<mint>.webp (960 px). The grid
+         offers both through srcset, so a 3x phone gets the 960 (a 174 px card needs 522 px) and a
+         1x/2x screen keeps the light 400; the detail view always shows the 960.
    Nothing here talks to a wallet, an API or a marketplace; it only reads this site's own files.
    window.NU_COLLECTION may override {data, src} (used by the preview build). */
 (function () {
@@ -31,6 +33,15 @@
   // Fill an <img> for one Nuddie. src() may answer with a URL or a promise of one.
   function paint(img, it, kind, gen) {
     Promise.resolve(CFG.src(it, kind)).then((u) => { if (gen == null || gen === paintGen) img.src = u; }).catch(() => {});
+  }
+  // Grid card: srcset/sizes so the browser picks the smallest source that is still sharp.
+  const GRID_SIZES = '(max-width: 860px) calc(50vw - 25px), 216px';
+  function paintCard(img, it, gen) {
+    Promise.all([CFG.src(it, 'thumb'), CFG.src(it, 'art')]).then(([t, a]) => {
+      if (gen !== paintGen) return;
+      if (typeof t === 'string' && typeof a === 'string' && t !== a) { img.sizes = GRID_SIZES; img.srcset = t + ' 400w, ' + a + ' 960w'; }
+      img.src = t;
+    }).catch(() => {});
   }
   const sub = (it) => (it.set ? '1:1 · ' + it.set : (it.rank ? 'Rank ' + fmt(it.rank) : ''));
 
@@ -65,7 +76,7 @@
     results.slice(from, shown).forEach((it, k) => {
       const b = el('button', 'panel nu-card'); b.type = 'button'; b.dataset.idx = from + k;
       b.setAttribute('aria-label', it.name + (it.given ? ', ' + it.given : ''));
-      const im = el('img'); im.alt = ''; im.width = 400; im.height = 400; im.decoding = 'async'; paint(im, it, 'thumb', gen);
+      const im = el('img'); im.alt = ''; im.width = 400; im.height = 400; im.decoding = 'async'; im.loading = 'lazy'; paintCard(im, it, gen);
       const cap = el('span', 'nu-cap'); cap.append(el('span', 'lbl', sub(it)), el('span', 'val', it.name));
       b.append(im, cap); frag.append(b);
     });

@@ -2,8 +2,10 @@
  *
  * Zero personal data: accounts are a username + password. No email, phone, real name, IP
  * address, user agent, cookies or analytics are collected or stored, and Workers logging is
- * off (wrangler.toml). Cloudflare's edge necessarily sees connection metadata in transit; this
- * code never reads, records or forwards it.
+ * off (wrangler.toml). The one exception to "never reads": the sign-in, recovery and
+ * proof-of-work routes key short-lived abuse counters on the caller's address. Only a peppered
+ * HMAC of it is written (rate_limits.k), never the address itself, and the row expires with its
+ * window (15 min to 1 h). It is never linked to an account or returned.
  *
  * Secrets never arrive in readable form. The browser turns the password into
  *   authKey = PBKDF2-SHA256(password, "nuddies-atelier/v1/auth/<username>", 600 000 rounds)
@@ -14,8 +16,14 @@
  * brute-forced, and with the pepper every guess still costs 600k PBKDF2 rounds.
  *
  * Sessions are random 256-bit bearer tokens; only their SHA-256 is stored. 60-day lifetime.
- * Brute force: 10 wrong passwords lock that username for 15 minutes; 5 wrong recovery attempts
- * lock recovery for 1 hour. Sign-ups need a small proof-of-work (no CAPTCHA, no tracking).
+ * Brute force, without letting strangers lock anyone out:
+ *   sign-in   10 wrong passwords per username+address and 50 per address in 15 min, then 429;
+ *             the username itself only locks (15 min) after 200 consecutive misses from anywhere.
+ *   recovery  5 wrong tries per username+address and 20 per address in 1 h, then 429;
+ *             the username's recovery only locks (1 h) after 50 consecutive misses from anywhere.
+ *   requests  /v1/login 60 per 10 min, /v1/recover 20 per hour, /v1/pow 30 per 10 min, per address.
+ * Addresses are counted per IPv4 address or per IPv6 /64. Sign-ups need a small proof-of-work
+ * (no CAPTCHA, no tracking).
  */
 
 const enc = new TextEncoder();
@@ -23,8 +31,16 @@ const dec = new TextDecoder();
 const now = () => Math.floor(Date.now() / 1000);
 
 const SESSION_TTL = 60 * 24 * 3600;
-const MAX_FAILS = 10, LOCK_SECS = 15 * 60;
-const MAX_REC_FAILS = 5, REC_LOCK_SECS = 60 * 60;
+// Global per-username locks: only reached by a distributed attack, so they sit far above the
+// per-address limits below (which are what a single attacker actually runs into).
+const MAX_FAILS = 200, LOCK_SECS = 15 * 60;
+const MAX_REC_FAILS = 50, REC_LOCK_SECS = 60 * 60;
+// [cap, window seconds]. *_req count every request; the rest count failures only.
+const LIMITS = {
+  login_req: [60, 600], recover_req: [20, 3600], pow_req: [30, 600],
+  login_pair: [10, 15 * 60], login_ip: [50, 15 * 60],
+  rec_pair: [5, 60 * 60], rec_ip: [20, 60 * 60],
+};
 const POW_BITS = 17, POW_TTL = 10 * 60;
 const MAX_CREATIONS = 300;
 const MAX_BODY = 8192;
@@ -102,6 +118,67 @@ function canonCombo(c) {
 function solAddr(a) { const b = b58decode(a); if (!b || b.length !== 32) throw new HttpError(400, 'bad_address'); return b; }
 function httpsUrl(u) { return (typeof u === 'string' && /^https:\/\/[^\s"'<>]{1,500}$/.test(u)) ? u : null; }
 
+// ---------- per-address abuse counters ----------
+// Counter identity: IPv4 = the full address; IPv6 = its /64 (one subscriber usually holds a whole
+// /64, so per-address limits would be trivial to dodge). IPv4-mapped IPv6 counts as IPv4.
+function expandIpv6(s) {
+  if (!s.includes(':') || s.length > 45) return null;
+  let tail = [];
+  const v4 = s.match(/^(.*:)(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (v4) {
+    const q = v4[2].split('.').map(Number);
+    if (q.some((x) => x > 255)) return null;
+    tail = [(q[0] << 8) | q[1], (q[2] << 8) | q[3]];
+    s = v4[1].endsWith('::') ? v4[1] : v4[1].slice(0, -1);
+  }
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const part = (x) => (x === '' ? [] : x.split(':'));
+  const head = part(halves[0]), rest = halves.length === 2 ? part(halves[1]) : [];
+  for (const x of [...head, ...rest]) if (!/^[0-9a-f]{1,4}$/.test(x)) return null;
+  const n = head.length + rest.length + tail.length;
+  if (halves.length === 1 ? n !== 8 : n > 7) return null;
+  return [...head.map((x) => parseInt(x, 16)), ...Array(8 - n).fill(0), ...rest.map((x) => parseInt(x, 16)), ...tail];
+}
+function ipKey(req) {
+  const s = String(req.headers.get('cf-connecting-ip') || '0.0.0.0').slice(0, 64).trim().toLowerCase().replace(/%.*$/, '');
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) return '4:' + s;
+  const g = expandIpv6(s);
+  if (!g) return 'x:' + s;
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return `4:${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`;
+  return '6:' + g.slice(0, 4).map((x) => x.toString(16)).join(':') + '::/64';
+}
+// Fixed-window counters (atomic upsert). The key is a peppered HMAC: the address is never stored.
+async function bump(env, scopes) {
+  const t = now(), keys = [];
+  for (const [scope, id] of scopes) {
+    const win = LIMITS[scope][1], w = Math.floor(t / win);
+    keys.push({ scope, k: scope + ':' + w + ':' + (await mac(env, 'rl', scope, id)).slice(0, 32), exp: (w + 1) * win, retry: (w + 1) * win - t });
+  }
+  const res = await env.DB.batch(keys.map((c) => env.DB.prepare(
+    'INSERT INTO rate_limits (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(c.k, c.exp)));
+  let retry = 0, left = Infinity;
+  keys.forEach((c, i) => {
+    const n = res[i].results[0].n, cap = LIMITS[c.scope][0];
+    if (n > cap) retry = Math.max(retry, c.retry); else left = Math.min(left, cap - n);
+  });
+  const release = () => env.DB.batch(keys.map((c) => env.DB.prepare('UPDATE rate_limits SET n = n - 1 WHERE k = ? AND n > 0').bind(c.k)));
+  return { retry, left, release };
+}
+// Every request counts.
+async function limitRequests(env, req, scope) {
+  const r = await bump(env, [[scope, ipKey(req)]]);
+  if (r.retry) throw new HttpError(429, 'locked', { retryAfter: r.retry });
+}
+// Failures only: a slot is taken before the check (so parallel guesses cannot slip past the cap)
+// and handed back when the attempt turns out not to be a wrong guess.
+async function reserveFailure(env, req, pairScope, ipScope, username) {
+  const ip = ipKey(req);
+  const r = await bump(env, [[pairScope, username + '|' + ip], [ipScope, ip]]);
+  if (r.retry) { await r.release(); throw new HttpError(429, 'locked', { retryAfter: r.retry }); }
+  return r;
+}
+
 // ---------- sessions ----------
 async function newSession(env, userId) {
   const token = 'nat_' + b64url(randBytes(32));
@@ -131,11 +208,25 @@ async function checkPassword(env, row, authKey) {
     const r = await env.DB.prepare('UPDATE users SET fails = fails + 1 WHERE id = ? RETURNING fails').bind(row.id).first();
     if (r && r.fails >= MAX_FAILS) {
       await env.DB.prepare('UPDATE users SET fails = 0, locked_until = ? WHERE id = ?').bind(t + LOCK_SECS, row.id).run();
-      throw new HttpError(429, 'locked', { retryAfter: LOCK_SECS });
+      const e = new HttpError(429, 'locked', { retryAfter: LOCK_SECS }); e.guess = true; throw e;
     }
-    throw new HttpError(401, 'bad_credentials', { attemptsLeft: MAX_FAILS - (r ? r.fails : 0) });
+    throw new HttpError(401, 'bad_credentials');
   }
   if (row.fails) await env.DB.prepare('UPDATE users SET fails = 0 WHERE id = ?').bind(row.id).run();
+}
+// checkPassword behind the per-address counters. row may be null (unknown username): the same
+// work is done and the miss counts, so usernames cannot be probed for free.
+async function guardedPassword(env, req, username, row, authKey) {
+  const slot = await reserveFailure(env, req, 'login_pair', 'login_ip', username);
+  try {
+    if (!row) { await mac(env, 'auth', '00000000000000000000000000000000', authKey); throw new HttpError(401, 'bad_credentials'); }
+    await checkPassword(env, row, authKey);
+  } catch (e) {
+    if (e instanceof HttpError && e.code === 'bad_credentials') e.extra.attemptsLeft = slot.left;
+    else if (!e.guess) await slot.release();   // refused (username locked) or failed for another reason: not a wrong guess
+    throw e;
+  }
+  await slot.release();
 }
 function parsePfp(s) { try { return s ? JSON.parse(s) : null; } catch { return null; } }
 async function me(env, userId) {
@@ -210,6 +301,7 @@ async function route(req, env, ctx) {
   if (m === 'GET' && p === '/v1/health') return json({ ok: true, configured: /^[0-9a-f]{64}$/.test(env.PEPPER || ''), holdings: !!env.HELIUS_API_KEY });
 
   if (m === 'GET' && p === '/v1/pow') {
+    await limitRequests(env, req, 'pow_req');
     const pl = { n: hex(randBytes(16)), e: now() + POW_TTL, b: POW_BITS };
     return json({ challenge: await signTok(env, 'pow', pl), bits: POW_BITS });
   }
@@ -234,29 +326,32 @@ async function route(req, env, ctx) {
   }
 
   if (m === 'POST' && p === '/v1/login') {
+    await limitRequests(env, req, 'login_req');
     const b = await readJson(req);
     const username = normUser(b.username); checkKey(b.authKey);
     const row = await env.DB.prepare('SELECT id, salt, auth_hash, fails, locked_until FROM users WHERE username = ?').bind(username).first();
-    if (!row) { await mac(env, 'auth', '00000000000000000000000000000000', b.authKey); throw new HttpError(401, 'bad_credentials'); }
-    await checkPassword(env, row, b.authKey);
+    await guardedPassword(env, req, username, row, b.authKey);
     return json({ token: await newSession(env, row.id), me: await me(env, row.id) });
   }
 
   if (m === 'POST' && p === '/v1/recover') {
+    await limitRequests(env, req, 'recover_req');
     const b = await readJson(req);
     const username = normUser(b.username); checkKey(b.recoveryKey); checkKey(b.newAuthKey); checkKey(b.newRecoveryKey);
+    const slot = await reserveFailure(env, req, 'rec_pair', 'rec_ip', username);
     const row = await env.DB.prepare('SELECT id, salt, rec_hash, rec_fails, rec_locked_until FROM users WHERE username = ?').bind(username).first();
     const t = now();
-    if (!row) { await mac(env, 'rec', '00000000000000000000000000000000', b.recoveryKey); throw new HttpError(401, 'bad_recovery'); }
-    if (row.rec_locked_until > t) throw new HttpError(429, 'locked', { retryAfter: row.rec_locked_until - t });
+    if (!row) { await mac(env, 'rec', '00000000000000000000000000000000', b.recoveryKey); throw new HttpError(401, 'bad_recovery', { attemptsLeft: slot.left }); }
+    if (row.rec_locked_until > t) { await slot.release(); throw new HttpError(429, 'locked', { retryAfter: row.rec_locked_until - t }); }
     if (!safeEq(await mac(env, 'rec', row.salt, b.recoveryKey), row.rec_hash)) {
       const r = await env.DB.prepare('UPDATE users SET rec_fails = rec_fails + 1 WHERE id = ? RETURNING rec_fails').bind(row.id).first();
       if (r && r.rec_fails >= MAX_REC_FAILS) {
         await env.DB.prepare('UPDATE users SET rec_fails = 0, rec_locked_until = ? WHERE id = ?').bind(t + REC_LOCK_SECS, row.id).run();
         throw new HttpError(429, 'locked', { retryAfter: REC_LOCK_SECS });
       }
-      throw new HttpError(401, 'bad_recovery', { attemptsLeft: MAX_REC_FAILS - (r ? r.rec_fails : 0) });
+      throw new HttpError(401, 'bad_recovery', { attemptsLeft: slot.left });
     }
+    await slot.release();
     // Fresh salt + both secrets replaced; the old recovery words stop working and every device is signed out.
     const salt = hex(randBytes(16));
     await env.DB.batch([
@@ -279,7 +374,7 @@ async function route(req, env, ctx) {
 
   if (m === 'POST' && p === '/v1/password') {
     const b = await readJson(req); checkKey(b.authKey); checkKey(b.newAuthKey);
-    await checkPassword(env, user, b.authKey);
+    await guardedPassword(env, req, user.username, user, b.authKey);
     await env.DB.batch([
       env.DB.prepare('UPDATE users SET auth_hash = ? WHERE id = ?').bind(await mac(env, 'auth', user.salt, b.newAuthKey), user.id),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').bind(user.id, user.token_hash),
@@ -289,7 +384,7 @@ async function route(req, env, ctx) {
 
   if (m === 'POST' && p === '/v1/account/delete') {
     const b = await readJson(req); checkKey(b.authKey);
-    await checkPassword(env, user, b.authKey);
+    await guardedPassword(env, req, user.username, user, b.authKey);
     await env.DB.batch([
       env.DB.prepare('DELETE FROM creations WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
@@ -425,6 +520,7 @@ export default {
       ctx.waitUntil(env.DB.batch([
         env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(t),
         env.DB.prepare('DELETE FROM pow_used WHERE expires < ?').bind(t),
+        env.DB.prepare('DELETE FROM rate_limits WHERE exp < ?').bind(t),
       ]).catch(() => {}));
     }
     return res;

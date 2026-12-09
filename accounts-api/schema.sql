@@ -1,5 +1,6 @@
 -- Nuddies Atelier accounts — D1 schema. Idempotent: safe to run on every deploy.
--- Privacy by design: no email, phone, name, IP address, user agent or analytics column exists.
+-- Privacy by design: no email, phone, name, IP address, user agent or analytics column exists
+-- (rate_limits holds only a peppered HMAC of an address, deleted when its window ends).
 -- Passwords and recovery words never reach the server in readable form: the browser stretches
 -- them first (PBKDF2-SHA256, 600k rounds) and the server stores only a peppered HMAC of that.
 
@@ -41,3 +42,12 @@ CREATE TABLE IF NOT EXISTS pow_used (
   nonce   TEXT    PRIMARY KEY,
   expires INTEGER NOT NULL
 );
+
+-- Short-lived abuse counters for sign-in, recovery and proof-of-work (fixed windows, 10 min to 1 h).
+-- k = "<scope>:<window>:<HMAC(pepper, scope | address or username+address)>"; the address itself is never stored.
+CREATE TABLE IF NOT EXISTS rate_limits (
+  k   TEXT    PRIMARY KEY,
+  n   INTEGER NOT NULL,
+  exp INTEGER NOT NULL                              -- unix seconds; housekeeping deletes rows past it
+);
+CREATE INDEX IF NOT EXISTS rate_limits_exp ON rate_limits(exp);

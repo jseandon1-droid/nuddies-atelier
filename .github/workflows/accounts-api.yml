@@ -98,13 +98,17 @@ jobs:
           API_URL: ${{ needs.deploy.outputs.url }}
         run: |
           url="$API_URL"
+          url="${url%/}"
           printf '{"api":"%s"}\n' "$url" > api-config.json
-          if git diff --quiet -- api-config.json 2>/dev/null && git ls-files --error-unmatch api-config.json >/dev/null 2>&1; then
+          # The page's CSP allows network calls to this exact host only.
+          sed -i -E "s#connect-src 'self'[^;]*;#connect-src 'self' ${url};#" index.html
+          grep -q "connect-src 'self' ${url};" index.html || { echo "::error::could not set connect-src in index.html"; exit 1; }
+          if git diff --quiet -- api-config.json index.html 2>/dev/null && git ls-files --error-unmatch api-config.json >/dev/null 2>&1; then
             echo "api-config.json already points at $url"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add api-config.json
+            git add api-config.json index.html
             git commit -m "Accounts API live at $url"
             git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
           fi
