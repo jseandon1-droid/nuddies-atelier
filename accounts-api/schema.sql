@@ -11,10 +11,10 @@ CREATE TABLE IF NOT EXISTS users (
   auth_hash        TEXT    NOT NULL,                -- HMAC(pepper, "auth" | salt | clientAuthKey)
   rec_hash         TEXT    NOT NULL,                -- HMAC(pepper, "rec"  | salt | clientRecoveryKey)
   created_day      TEXT    NOT NULL,                -- YYYY-MM-DD only (no time of day)
-  fails            INTEGER NOT NULL DEFAULT 0,      -- consecutive wrong passwords
-  locked_until     INTEGER NOT NULL DEFAULT 0,      -- unix seconds
-  rec_fails        INTEGER NOT NULL DEFAULT 0,      -- consecutive wrong recovery attempts
-  rec_locked_until INTEGER NOT NULL DEFAULT 0,
+  fails            INTEGER NOT NULL DEFAULT 0,      -- unused (wrong passwords are counted in rate_limits)
+  locked_until     INTEGER NOT NULL DEFAULT 0,      -- unused
+  rec_fails        INTEGER NOT NULL DEFAULT 0,      -- unused
+  rec_locked_until INTEGER NOT NULL DEFAULT 0,      -- unused
   wallet           TEXT,                            -- optional, verified Solana address (public data)
   pfp              TEXT                             -- JSON: {"kind":"creation","id":n} | {"kind":"held",...}
 );
@@ -43,8 +43,18 @@ CREATE TABLE IF NOT EXISTS pow_used (
   expires INTEGER NOT NULL
 );
 
--- Short-lived abuse counters for sign-in, recovery and proof-of-work (fixed windows, 10 min to 1 h).
--- k = "<scope>:<window>:<HMAC(pepper, scope | address or username+address)>"; the address itself is never stored.
+-- The open wallet-verification challenge, at most one per account. used = 1 once submitted.
+CREATE TABLE IF NOT EXISTS wallet_nonces (
+  user_id INTEGER PRIMARY KEY,
+  nonce   TEXT    NOT NULL,
+  address TEXT    NOT NULL,                         -- the wallet the message was written for
+  issued  INTEGER NOT NULL,
+  expires INTEGER NOT NULL,
+  used    INTEGER NOT NULL DEFAULT 0
+);
+
+-- Short-lived abuse counters for sign-in, sign-up, recovery, proof-of-work and holdings (fixed windows, 10 min to 1 h).
+-- k = "<scope>:<window>:<HMAC(pepper, scope | address, username or a pairing)>"; the address itself is never stored.
 CREATE TABLE IF NOT EXISTS rate_limits (
   k   TEXT    PRIMARY KEY,
   n   INTEGER NOT NULL,
