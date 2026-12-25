@@ -18,9 +18,13 @@
   const STORE = 'nuddies.atelier.session';
   const SITE = 'atelier.nuddiesnwo.xyz';
   // Framed pages get no accounts, except inside The Order (same list as ORDER_ORIGINS in index.html).
-  // A browser without location.ancestorOrigins can't say who is framing, so it gets none either.
+  // Browsers without location.ancestorOrigins are judged by the referrer's origin; none means no.
   const ORDER_ORIGINS = ['https://nuddiesnwo.xyz', 'https://www.nuddiesnwo.xyz'];
-  const foreignFrame = () => window.top !== window && !ORDER_ORIGINS.includes(location.ancestorOrigins && location.ancestorOrigins[0]);
+  const framer = () => {
+    if (location.ancestorOrigins) return location.ancestorOrigins[0];
+    try { return new URL(document.referrer).origin; } catch { return ''; }
+  };
+  const foreignFrame = () => window.top !== window && !ORDER_ORIGINS.includes(framer());
   const enc = new TextEncoder();
   const $ = (id) => document.getElementById(id);
   let API = '', HEALTH = null, session = null, ME = null, pendingWords = null, kitConfirmed = true;
@@ -128,7 +132,7 @@
     return j;
   }
 
-  // Sign-in, password change and delete: after many wrong passwords on a username (by anyone) the
+  // Sign-in, recovery, password change and delete: after many wrong guesses on a username (by anyone) the
   // server asks for a proof-of-work first. It never locks the owner out; this just pays the toll.
   async function apiPow(method, path, body, auth) {
     let pow;
@@ -547,7 +551,7 @@
       const fresh = newWords();
       const newRecoveryKey = await deriveRec(u, fresh);
       busy('Resetting…');
-      const r = await api('POST', '/v1/recover', { username: u, recoveryKey, newAuthKey, newRecoveryKey }, false);
+      const r = await apiPow('POST', '/v1/recover', { username: u, recoveryKey, newAuthKey, newRecoveryKey }, false);
       saveSession(r.token, r.me.username); ME = r.me; refreshChrome();
       ['acRecWords', 'acRecPass', 'acRecPass2'].forEach((id) => { $(id).value = ''; });
       busy(); showKit(u, fresh); toast('Password reset. Save your new recovery words.');

@@ -21,7 +21,8 @@
  *             A username never locks: past 20 misses from anywhere in an hour, each further
  *             attempt on it needs a proof-of-work.
  *   recovery  5 wrong tries per username+address and 20 per address in 1 h, then 429;
- *             the username's recovery only locks (1 h) after 50 consecutive misses from anywhere.
+ *             Recovery never locks a username either: past 20 misses from anywhere in an hour,
+ *             each further attempt on it needs a proof-of-work.
  *   requests  /v1/login 60 per 10 min, /v1/signup and /v1/recover 20 per hour, /v1/pow 30 per
  *             10 min, per address; Helius-backed routes 30 per 10 min, per user+address.
  * Addresses are counted per IPv4 address or per IPv6 /64; wrong guesses are also capped per
@@ -34,18 +35,14 @@ const dec = new TextDecoder();
 const now = () => Math.floor(Date.now() / 1000);
 
 const SESSION_TTL = 60 * 24 * 3600;
-// Global per-username recovery lock: only reached by a distributed attack, so it sits far above the
-// per-address limits below (which are what a single attacker actually runs into). Sign-in has no
-// such lock (strangers could use it to shut the owner out); see login_user.
-const MAX_REC_FAILS = 50, REC_LOCK_SECS = 60 * 60;
 // [cap, window seconds]. *_req count every request; the rest count failures only.
 const LIMITS = {
   login_req: [60, 600], signup_req: [20, 3600], recover_req: [20, 3600], pow_req: [30, 600], helius_req: [30, 600],
   login_pair: [10, 15 * 60], login_ip: [50, 15 * 60], login_48: [100, 15 * 60],
   rec_pair: [5, 60 * 60], rec_ip: [20, 60 * 60], rec_48: [40, 60 * 60],
-  // Wrong passwords per username from anywhere; past the cap, attempts need a proof-of-work.
-  // The count expires with its window.
-  login_user: [20, 60 * 60],
+  // Wrong guesses per username from anywhere; past the cap, attempts need a proof-of-work (never a
+  // lock, which strangers could use to shut the owner out). The count expires with its window.
+  login_user: [20, 60 * 60], rec_user: [20, 60 * 60],
 };
 const POW_BITS = 17, POW_TTL = 10 * 60;
 const WALLET_TTL = 5 * 60;
@@ -343,23 +340,22 @@ async function route(req, env, ctx) {
     const b = await readJson(req);
     const username = normUser(b.username); checkKey(b.recoveryKey); checkKey(b.newAuthKey); checkKey(b.newRecoveryKey);
     const slot = await reserveFailure(env, req, 'rec_pair', 'rec_ip', 'rec_48', username);
-    const row = await env.DB.prepare('SELECT id, salt, rec_hash, rec_fails, rec_locked_until FROM users WHERE username = ?').bind(username).first();
-    const t = now();
-    if (!row) { await mac(env, 'rec', '00000000000000000000000000000000', b.recoveryKey); throw new HttpError(401, 'bad_recovery', { attemptsLeft: slot.left }); }
-    if (row.rec_locked_until > t) { await slot.release(); throw new HttpError(429, 'locked', { retryAfter: row.rec_locked_until - t }); }
-    if (!safeEq(await mac(env, 'rec', row.salt, b.recoveryKey), row.rec_hash)) {
-      const r = await env.DB.prepare('UPDATE users SET rec_fails = rec_fails + 1 WHERE id = ? RETURNING rec_fails').bind(row.id).first();
-      if (r && r.rec_fails >= MAX_REC_FAILS) {
-        await env.DB.prepare('UPDATE users SET rec_fails = 0, rec_locked_until = ? WHERE id = ?').bind(t + REC_LOCK_SECS, row.id).run();
-        throw new HttpError(429, 'locked', { retryAfter: REC_LOCK_SECS });
-      }
-      throw new HttpError(401, 'bad_recovery', { attemptsLeft: slot.left });
+    let owner, row;
+    try {
+      owner = await bump(env, [['rec_user', username]]);
+      if (owner.retry) await spendPow(env, b.pow);
+      row = await env.DB.prepare('SELECT id, salt, rec_hash FROM users WHERE username = ?').bind(username).first();
+      const h = await mac(env, 'rec', row ? row.salt : '00000000000000000000000000000000', b.recoveryKey);
+      if (!row || !safeEq(h, row.rec_hash)) throw new HttpError(401, 'bad_recovery', { attemptsLeft: slot.left });
+    } catch (e) {
+      if (!(e instanceof HttpError && e.code === 'bad_recovery')) { await slot.release(); if (owner) await owner.release(); }
+      throw e;
     }
-    await slot.release();
+    await slot.release(); await owner.release();
     // Fresh salt + both secrets replaced; the old recovery words stop working and every device is signed out.
     const salt = hex(randBytes(16));
     await env.DB.batch([
-      env.DB.prepare('UPDATE users SET salt = ?, auth_hash = ?, rec_hash = ?, rec_fails = 0, rec_locked_until = 0 WHERE id = ?')
+      env.DB.prepare('UPDATE users SET salt = ?, auth_hash = ?, rec_hash = ? WHERE id = ?')
         .bind(salt, await mac(env, 'auth', salt, b.newAuthKey), await mac(env, 'rec', salt, b.newRecoveryKey), row.id),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.id),
     ]);

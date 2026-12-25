@@ -13,8 +13,8 @@ CREATE TABLE IF NOT EXISTS users (
   created_day      TEXT    NOT NULL,                -- YYYY-MM-DD only (no time of day)
   fails            INTEGER NOT NULL DEFAULT 0,      -- unused (wrong passwords are counted in rate_limits)
   locked_until     INTEGER NOT NULL DEFAULT 0,      -- unused
-  rec_fails        INTEGER NOT NULL DEFAULT 0,      -- consecutive wrong recovery attempts
-  rec_locked_until INTEGER NOT NULL DEFAULT 0,
+  rec_fails        INTEGER NOT NULL DEFAULT 0,      -- unused
+  rec_locked_until INTEGER NOT NULL DEFAULT 0,      -- unused
   wallet           TEXT,                            -- optional, verified Solana address (public data)
   pfp              TEXT                             -- JSON: {"kind":"creation","id":n} | {"kind":"held",...}
 );

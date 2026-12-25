@@ -141,3 +141,27 @@ test('Helius-backed routes are limited per user and address', async () => {
   assert.equal((await call(env, 'PUT', '/v1/pfp', { token, body: { kind: null } })).status, 429);
   assert.equal((await call(env, 'GET', '/v1/holdings', { token, ip: '192.0.2.2' })).status, 400);
 });
+
+test('strangers cannot block recovery; past the threshold it needs a proof-of-work', async () => {
+  const env = setup(); addUser(env, 'owner');
+  const recover = (recoveryKey, ip, pow) => call(env, 'POST', '/v1/recover', { ip, body: { username: 'owner', recoveryKey, newAuthKey: K('3'), newRecoveryKey: K('4'), pow } });
+  for (let i = 0; i < 20; i++) assert.equal((await recover(K('f'), '198.51.100.' + (i % 5))).status, 401);
+  for (let i = 0; i < 60; i++) assert.equal((await recover(K('f'), `10.2.${i}.1`)).body.error, 'pow_required');
+  assert.equal((await recover(K('2'), '203.0.113.9')).body.error, 'pow_required');
+  assert.equal((await recover(K('2'), '203.0.113.9', await solve(env, '203.0.113.9'))).status, 200);
+});
+
+test('accounts stay off in frames other than The Order, with or without ancestorOrigins', () => {
+  const js = readFileSync(new URL('../../accounts.js', import.meta.url), 'utf8');
+  const code = js.slice(js.indexOf('  const ORDER_ORIGINS'), js.indexOf('\n', js.indexOf('  const foreignFrame')));
+  const foreign = new Function('window', 'location', 'document', code + '\nreturn foreignFrame();');
+  const framed = { top: {} }, top = {}; top.top = top;
+  assert.equal(foreign(top, {}, { referrer: 'https://evil.example/' }), false);
+  for (const o of ['https://nuddiesnwo.xyz', 'https://www.nuddiesnwo.xyz']) {
+    assert.equal(foreign(framed, {}, { referrer: o + '/the-order/' }), false);
+    assert.equal(foreign(framed, { ancestorOrigins: [o] }, { referrer: '' }), false);
+  }
+  for (const r of ['', 'https://evil.example/', 'http://nuddiesnwo.xyz/', 'https://nuddiesnwo.xyz.evil.example/'])
+    assert.equal(foreign(framed, {}, { referrer: r }), true, r);
+  assert.equal(foreign(framed, { ancestorOrigins: ['https://evil.example'] }, { referrer: 'https://nuddiesnwo.xyz/' }), true);
+});

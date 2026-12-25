@@ -22,8 +22,8 @@ Abuse counters hold only a peppered HMAC and are deleted after their window.
 - Sessions: random 256-bit bearer tokens, only their SHA-256 stored, 60-day life.
 - Per username + address: 10 wrong passwords → 15-minute block; 5 wrong recovery attempts → 1 hour.
   Also capped per address and per IPv6 /48.
-- A username's sign-in never locks: past 20 wrong passwords in an hour (from anywhere) each attempt
-  needs a proof-of-work. Recovery still locks for 1 hour after 50 wrong tries in a row.
+- A username never locks: past 20 wrong passwords (or 20 wrong recovery attempts) in an hour from
+  anywhere, each further sign-in (or recovery) needs a proof-of-work.
 - Sign-up is limited to 20 per hour per address; holdings lookups to 30 per 10 min per user + address.
 - The accounts UI stays off when the page is framed by any site other than The Order.
 - Sign-up needs a one-time proof-of-work (~1 s on a phone) instead of a CAPTCHA.
