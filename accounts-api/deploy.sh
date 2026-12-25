@@ -6,7 +6,7 @@
 # password), and writes the live API address to $API_URL_FILE.
 set -euo pipefail
 cd "$(dirname "$0")"
-WR="${WRANGLER:-npx --yes wrangler@4.149.0}"
+WR="${WRANGLER:-npx --yes wrangler@4.173.1}"
 DB=nuddies-accounts
 
 find_db() { $WR d1 list --json 2>/dev/null | node -e '

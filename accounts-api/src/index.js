@@ -2,8 +2,8 @@
  *
  * Zero personal data: accounts are a username + password. No email, phone, real name, IP
  * address, user agent, cookies or analytics are collected or stored, and Workers logging is
- * off (wrangler.toml). The one exception to "never reads": the sign-in, recovery and
- * proof-of-work routes key short-lived abuse counters on the caller's address. Only a peppered
+ * off (wrangler.toml). The one exception to "never reads": the sign-in, sign-up, recovery,
+ * proof-of-work and holdings routes key short-lived abuse counters on the caller's address. Only a peppered
  * HMAC of it is written (rate_limits.k), never the address itself, and the row expires with its
  * window (15 min to 1 h). It is never linked to an account or returned.
  *
@@ -17,12 +17,15 @@
  *
  * Sessions are random 256-bit bearer tokens; only their SHA-256 is stored. 60-day lifetime.
  * Brute force, without letting strangers lock anyone out:
- *   sign-in   10 wrong passwords per username+address and 50 per address in 15 min, then 429;
- *             the username itself only locks (15 min) after 200 consecutive misses from anywhere.
+ *   sign-in   10 wrong passwords per username+address and 50 per address in 15 min, then 429.
+ *             A username never locks: past 20 misses from anywhere in an hour, each further
+ *             attempt on it needs a proof-of-work.
  *   recovery  5 wrong tries per username+address and 20 per address in 1 h, then 429;
  *             the username's recovery only locks (1 h) after 50 consecutive misses from anywhere.
- *   requests  /v1/login 60 per 10 min, /v1/recover 20 per hour, /v1/pow 30 per 10 min, per address.
- * Addresses are counted per IPv4 address or per IPv6 /64. Sign-ups need a small proof-of-work
+ *   requests  /v1/login 60 per 10 min, /v1/signup and /v1/recover 20 per hour, /v1/pow 30 per
+ *             10 min, per address; Helius-backed routes 30 per 10 min, per user+address.
+ * Addresses are counted per IPv4 address or per IPv6 /64; wrong guesses are also capped per
+ * IPv6 /48 (100 sign-in per 15 min, 40 recovery per hour). Sign-ups need a small proof-of-work
  * (no CAPTCHA, no tracking).
  */
 
@@ -31,17 +34,21 @@ const dec = new TextDecoder();
 const now = () => Math.floor(Date.now() / 1000);
 
 const SESSION_TTL = 60 * 24 * 3600;
-// Global per-username locks: only reached by a distributed attack, so they sit far above the
-// per-address limits below (which are what a single attacker actually runs into).
-const MAX_FAILS = 200, LOCK_SECS = 15 * 60;
+// Global per-username recovery lock: only reached by a distributed attack, so it sits far above the
+// per-address limits below (which are what a single attacker actually runs into). Sign-in has no
+// such lock (strangers could use it to shut the owner out); see login_user.
 const MAX_REC_FAILS = 50, REC_LOCK_SECS = 60 * 60;
 // [cap, window seconds]. *_req count every request; the rest count failures only.
 const LIMITS = {
-  login_req: [60, 600], recover_req: [20, 3600], pow_req: [30, 600],
-  login_pair: [10, 15 * 60], login_ip: [50, 15 * 60],
-  rec_pair: [5, 60 * 60], rec_ip: [20, 60 * 60],
+  login_req: [60, 600], signup_req: [20, 3600], recover_req: [20, 3600], pow_req: [30, 600], helius_req: [30, 600],
+  login_pair: [10, 15 * 60], login_ip: [50, 15 * 60], login_48: [100, 15 * 60],
+  rec_pair: [5, 60 * 60], rec_ip: [20, 60 * 60], rec_48: [40, 60 * 60],
+  // Wrong passwords per username from anywhere; past the cap, attempts need a proof-of-work.
+  // The count expires with its window.
+  login_user: [20, 60 * 60],
 };
 const POW_BITS = 17, POW_TTL = 10 * 60;
+const WALLET_TTL = 5 * 60;
 const MAX_CREATIONS = 300;
 const MAX_BODY = 8192;
 const RESERVED = new Set(['admin', 'administrator', 'mod', 'moderator', 'nuddies', 'nuddiesnwo', 'atelier',
@@ -165,16 +172,19 @@ async function bump(env, scopes) {
   const release = () => env.DB.batch(keys.map((c) => env.DB.prepare('UPDATE rate_limits SET n = n - 1 WHERE k = ? AND n > 0').bind(c.k)));
   return { retry, left, release };
 }
-// Every request counts.
-async function limitRequests(env, req, scope) {
-  const r = await bump(env, [[scope, ipKey(req)]]);
+// Every request counts. With userId, the counter is per user+address.
+async function limitRequests(env, req, scope, userId) {
+  const r = await bump(env, [[scope, userId === undefined ? ipKey(req) : userId + '|' + ipKey(req)]]);
   if (r.retry) throw new HttpError(429, 'locked', { retryAfter: r.retry });
 }
 // Failures only: a slot is taken before the check (so parallel guesses cannot slip past the cap)
 // and handed back when the attempt turns out not to be a wrong guess.
-async function reserveFailure(env, req, pairScope, ipScope, username) {
+async function reserveFailure(env, req, pairScope, ipScope, netScope, username) {
   const ip = ipKey(req);
-  const r = await bump(env, [[pairScope, username + '|' + ip], [ipScope, ip]]);
+  const scopes = [[pairScope, username + '|' + ip], [ipScope, ip]];
+  // IPv6 only: one customer or host can hold a whole /48, which is 65,536 separate /64s.
+  if (ip.startsWith('6:')) scopes.push([netScope, ip.slice(2).split(':').slice(0, 3).join(':') + '::/48']);
+  const r = await bump(env, scopes);
   if (r.retry) { await r.release(); throw new HttpError(429, 'locked', { retryAfter: r.retry }); }
   return r;
 }
@@ -191,7 +201,7 @@ async function authed(req, env) {
   if (!m) throw new HttpError(401, 'signed_out');
   const th = await sha256hex(m[1]);
   const row = await env.DB.prepare(
-    'SELECT s.user_id AS id, s.expires, u.username, u.salt, u.auth_hash, u.fails, u.locked_until, u.wallet, u.pfp ' +
+    'SELECT s.user_id AS id, s.expires, u.username, u.salt, u.auth_hash, u.wallet, u.pfp ' +
     'FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?').bind(th).first();
   if (!row || row.expires < now()) {
     if (row) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(th).run();
@@ -199,34 +209,23 @@ async function authed(req, env) {
   }
   row.token_hash = th; return row;
 }
-// Checks a password-derived key against a user row, with lockout. Throws on failure.
-async function checkPassword(env, row, authKey) {
-  const t = now();
-  if (row.locked_until > t) throw new HttpError(429, 'locked', { retryAfter: row.locked_until - t });
-  const h = await mac(env, 'auth', row.salt, authKey);
-  if (!safeEq(h, row.auth_hash)) {
-    const r = await env.DB.prepare('UPDATE users SET fails = fails + 1 WHERE id = ? RETURNING fails').bind(row.id).first();
-    if (r && r.fails >= MAX_FAILS) {
-      await env.DB.prepare('UPDATE users SET fails = 0, locked_until = ? WHERE id = ?').bind(t + LOCK_SECS, row.id).run();
-      const e = new HttpError(429, 'locked', { retryAfter: LOCK_SECS }); e.guess = true; throw e;
-    }
-    throw new HttpError(401, 'bad_credentials');
-  }
-  if (row.fails) await env.DB.prepare('UPDATE users SET fails = 0 WHERE id = ?').bind(row.id).run();
-}
-// checkPassword behind the per-address counters. row may be null (unknown username): the same
-// work is done and the miss counts, so usernames cannot be probed for free.
-async function guardedPassword(env, req, username, row, authKey) {
-  const slot = await reserveFailure(env, req, 'login_pair', 'login_ip', username);
+// Checks a password-derived key behind the failure counters. row may be null (unknown username):
+// the same work is done and the miss counts, so usernames cannot be probed for free.
+// The username's own count never refuses anyone; past its cap it only asks for a proof-of-work.
+async function guardedPassword(env, req, username, row, authKey, pow) {
+  const slot = await reserveFailure(env, req, 'login_pair', 'login_ip', 'login_48', username);
+  let user;
   try {
-    if (!row) { await mac(env, 'auth', '00000000000000000000000000000000', authKey); throw new HttpError(401, 'bad_credentials'); }
-    await checkPassword(env, row, authKey);
+    user = await bump(env, [['login_user', username]]);
+    if (user.retry) await spendPow(env, pow);
+    const h = await mac(env, 'auth', row ? row.salt : '00000000000000000000000000000000', authKey);
+    if (!row || !safeEq(h, row.auth_hash)) throw new HttpError(401, 'bad_credentials');
   } catch (e) {
     if (e instanceof HttpError && e.code === 'bad_credentials') e.extra.attemptsLeft = slot.left;
-    else if (!e.guess) await slot.release();   // refused (username locked) or failed for another reason: not a wrong guess
+    else { await slot.release(); if (user) await user.release(); }   // not a wrong guess
     throw e;
   }
-  await slot.release();
+  await slot.release(); await user.release();
 }
 function parsePfp(s) { try { return s ? JSON.parse(s) : null; } catch { return null; } }
 async function me(env, userId) {
@@ -257,10 +256,14 @@ async function edVerify(pub, sig, msg) {
   }
   throw last;
 }
-function walletMessage(env, username, p) {
-  return `${env.SITE_HOST || 'atelier.nuddiesnwo.xyz'} wants you to verify a Solana wallet for your Nuddies Atelier account.\n\n` +
-    `Account: ${username}\nNonce: ${p.n}\nExpires: ${new Date(p.e * 1000).toISOString()}\n\n` +
-    'This is not a transaction. It costs nothing and gives no access to your funds.';
+// Sign In With Solana layout. accounts.js rebuilds this text and refuses to sign anything else,
+// so change both together.
+function walletMessage(env, username, address, p) {
+  const host = env.SITE_HOST || 'atelier.nuddiesnwo.xyz';
+  return `${host} wants you to sign in with your Solana account:\n${address}\n\n` +
+    `Link this wallet to the Nuddies Atelier account ${username}. This is not a transaction. It costs nothing and gives no access to your funds.\n\n` +
+    `URI: https://${host}\nVersion: 1\nChain ID: mainnet\nNonce: ${p.nonce}\n` +
+    `Issued At: ${new Date(p.issued * 1000).toISOString()}\nExpiration Time: ${new Date(p.expires * 1000).toISOString()}`;
 }
 async function helius(env, method, params) {
   if (!env.HELIUS_API_KEY) throw new HttpError(503, 'holdings_unavailable');
@@ -307,6 +310,7 @@ async function route(req, env, ctx) {
   }
 
   if (m === 'POST' && p === '/v1/signup') {
+    await limitRequests(env, req, 'signup_req');
     const b = await readJson(req);
     const username = normUser(b.username); checkKey(b.authKey); checkKey(b.recoveryKey);
     if (RESERVED.has(username)) throw new HttpError(409, 'username_taken');
@@ -329,8 +333,8 @@ async function route(req, env, ctx) {
     await limitRequests(env, req, 'login_req');
     const b = await readJson(req);
     const username = normUser(b.username); checkKey(b.authKey);
-    const row = await env.DB.prepare('SELECT id, salt, auth_hash, fails, locked_until FROM users WHERE username = ?').bind(username).first();
-    await guardedPassword(env, req, username, row, b.authKey);
+    const row = await env.DB.prepare('SELECT id, salt, auth_hash FROM users WHERE username = ?').bind(username).first();
+    await guardedPassword(env, req, username, row, b.authKey, b.pow);
     return json({ token: await newSession(env, row.id), me: await me(env, row.id) });
   }
 
@@ -338,7 +342,7 @@ async function route(req, env, ctx) {
     await limitRequests(env, req, 'recover_req');
     const b = await readJson(req);
     const username = normUser(b.username); checkKey(b.recoveryKey); checkKey(b.newAuthKey); checkKey(b.newRecoveryKey);
-    const slot = await reserveFailure(env, req, 'rec_pair', 'rec_ip', username);
+    const slot = await reserveFailure(env, req, 'rec_pair', 'rec_ip', 'rec_48', username);
     const row = await env.DB.prepare('SELECT id, salt, rec_hash, rec_fails, rec_locked_until FROM users WHERE username = ?').bind(username).first();
     const t = now();
     if (!row) { await mac(env, 'rec', '00000000000000000000000000000000', b.recoveryKey); throw new HttpError(401, 'bad_recovery', { attemptsLeft: slot.left }); }
@@ -355,7 +359,7 @@ async function route(req, env, ctx) {
     // Fresh salt + both secrets replaced; the old recovery words stop working and every device is signed out.
     const salt = hex(randBytes(16));
     await env.DB.batch([
-      env.DB.prepare('UPDATE users SET salt = ?, auth_hash = ?, rec_hash = ?, fails = 0, locked_until = 0, rec_fails = 0, rec_locked_until = 0 WHERE id = ?')
+      env.DB.prepare('UPDATE users SET salt = ?, auth_hash = ?, rec_hash = ?, rec_fails = 0, rec_locked_until = 0 WHERE id = ?')
         .bind(salt, await mac(env, 'auth', salt, b.newAuthKey), await mac(env, 'rec', salt, b.newRecoveryKey), row.id),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.id),
     ]);
@@ -374,7 +378,7 @@ async function route(req, env, ctx) {
 
   if (m === 'POST' && p === '/v1/password') {
     const b = await readJson(req); checkKey(b.authKey); checkKey(b.newAuthKey);
-    await guardedPassword(env, req, user.username, user, b.authKey);
+    await guardedPassword(env, req, user.username, user, b.authKey, b.pow);
     await env.DB.batch([
       env.DB.prepare('UPDATE users SET auth_hash = ? WHERE id = ?').bind(await mac(env, 'auth', user.salt, b.newAuthKey), user.id),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').bind(user.id, user.token_hash),
@@ -384,10 +388,11 @@ async function route(req, env, ctx) {
 
   if (m === 'POST' && p === '/v1/account/delete') {
     const b = await readJson(req); checkKey(b.authKey);
-    await guardedPassword(env, req, user.username, user, b.authKey);
+    await guardedPassword(env, req, user.username, user, b.authKey, b.pow);
     await env.DB.batch([
       env.DB.prepare('DELETE FROM creations WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM wallet_nonces WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
     ]);
     return json({ ok: true, deleted: true });
@@ -419,6 +424,7 @@ async function route(req, env, ctx) {
   }
 
   if (m === 'PUT' && p === '/v1/pfp') {
+    await limitRequests(env, req, 'helius_req', user.id);
     const b = await readJson(req);
     let pfp = null;
     if (b.kind === 'creation') {
@@ -438,18 +444,25 @@ async function route(req, env, ctx) {
   }
 
   if (m === 'GET' && p === '/v1/wallet/challenge') {
-    const pl = { u: user.id, n: hex(randBytes(16)), e: now() + 300 };
-    return json({ challenge: await signTok(env, 'wallet', pl), message: walletMessage(env, user.username, pl) });
+    const address = url.searchParams.get('address');
+    solAddr(address);
+    const issued = now(), pl = { nonce: hex(randBytes(16)), issued, expires: issued + WALLET_TTL };
+    // One open challenge per account: a new one replaces the last, so the table cannot pile up.
+    await env.DB.prepare('INSERT OR REPLACE INTO wallet_nonces (user_id, nonce, address, issued, expires, used) VALUES (?, ?, ?, ?, ?, 0)')
+      .bind(user.id, pl.nonce, address, pl.issued, pl.expires).run();
+    return json({ challenge: pl.nonce, message: walletMessage(env, user.username, address, pl) });
   }
 
   if (m === 'POST' && p === '/v1/wallet') {
     const b = await readJson(req);
-    const pl = await openTok(env, 'wallet', b.challenge);
-    if (!pl || pl.u !== user.id) throw new HttpError(400, 'challenge_expired');
     const pub = solAddr(b.address);
     let sig; try { sig = b64Decode(String(b.signature || '')); } catch { sig = null; }
     if (!sig || sig.length !== 64) throw new HttpError(400, 'bad_signature');
-    if (!await edVerify(pub, sig, enc.encode(walletMessage(env, user.username, pl)))) throw new HttpError(400, 'bad_signature');
+    // The nonce is spent before the signature is checked: one try per challenge, no replay.
+    const pl = await env.DB.prepare('UPDATE wallet_nonces SET used = 1 WHERE user_id = ? AND nonce = ? AND address = ? AND used = 0 AND expires >= ? RETURNING nonce, issued, expires')
+      .bind(user.id, String(b.challenge || ''), String(b.address), now()).first();
+    if (!pl) throw new HttpError(400, 'challenge_expired');
+    if (!await edVerify(pub, sig, enc.encode(walletMessage(env, user.username, b.address, pl)))) throw new HttpError(400, 'bad_signature');
     // One wallet, one account: a wallet already proven by another account can't be linked again.
     if (await env.DB.prepare('SELECT 1 FROM users WHERE wallet = ? AND id != ?').bind(b.address, user.id).first()) throw new HttpError(409, 'wallet_taken');
     const pfp = parsePfp(user.pfp);
@@ -470,6 +483,7 @@ async function route(req, env, ctx) {
   }
 
   if (m === 'GET' && p === '/v1/holdings') {
+    await limitRequests(env, req, 'helius_req', user.id);
     if (!user.wallet) throw new HttpError(400, 'no_wallet');
     const r = await helius(env, 'searchAssets', { ownerAddress: user.wallet, grouping: ['collection', env.COLLECTION], page: 1, limit: 1000 });
     const items = ((r && r.items) || []).filter((a) => !a.burnt && inCollection(env, a)).map(assetView);
@@ -521,6 +535,7 @@ export default {
         env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(t),
         env.DB.prepare('DELETE FROM pow_used WHERE expires < ?').bind(t),
         env.DB.prepare('DELETE FROM rate_limits WHERE exp < ?').bind(t),
+        env.DB.prepare('DELETE FROM wallet_nonces WHERE expires < ?').bind(t),
       ]).catch(() => {}));
     }
     return res;

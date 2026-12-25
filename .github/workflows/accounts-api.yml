@@ -1,6 +1,7 @@
 # Deploys the Atelier accounts API (accounts-api/) to Cloudflare Workers + D1, then publishes its
 # address in api-config.json so the site turns accounts on. Safe to re-run any time.
-# Setup (once): repo Settings → Secrets and variables → Actions → add
+# Setup (once): repo Settings → Environments → "production" (deployment branches: main only) → add
+# as environment secrets
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   (required)
 #   HELIUS_API_KEY                                (optional — enables "My holdings")
 name: Deploy accounts API
@@ -21,6 +22,9 @@ concurrency:
 
 jobs:
   deploy:
+    # The secrets live in this environment; only main may use it.
+    if: github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,7 +40,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::notice::Accounts API not deployed yet: add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets, then run this workflow."
+            echo "::notice::Accounts API not deployed yet: add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to the production environment, then run this workflow."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
