@@ -2,8 +2,11 @@
   "name": "nuddies-accounts-api-tools",
   "private": true,
   "description": "Pinned deploy tooling. Installed with npm ci --ignore-scripts so no package install hooks ever run.",
+  "scripts": {
+    "test": "node --test"
+  },
   "devDependencies": {
-    "wrangler": "4.149.0"
+    "wrangler": "4.173.1"
   },
   "overrides": {
     "undici": "7.30.1"

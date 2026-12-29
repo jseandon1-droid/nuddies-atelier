@@ -4,14 +4,13 @@
    Art:  collection/thumbs/<mint>.webp (400 px) and collection/art/<mint>.webp (960 px). The grid
          offers both through srcset, so a 3x phone gets the 960 (a 174 px card needs 522 px) and a
          1x/2x screen keeps the light 400; the detail view always shows the 960.
-   Nothing here talks to a wallet, an API or a marketplace; it only reads this site's own files.
-   window.NU_COLLECTION may override {data, src} (used by the preview build). */
+   Nothing here talks to a wallet, an API or a marketplace; it only reads this site's own files. */
 (function () {
   'use strict';
-  const CFG = Object.assign({
+  const CFG = {
     data: 'collection/nuddies.json',
     src: (it, kind) => 'collection/' + (kind === 'art' ? 'art' : 'thumbs') + '/' + it.mint + '.webp',
-  }, window.NU_COLLECTION || {});
+  };
   const PAGE = 32;
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString('en-US');
