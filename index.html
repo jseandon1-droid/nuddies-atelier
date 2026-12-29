@@ -8,7 +8,7 @@
      accounts API (the publish job of .github/workflows/accounts-api.yml writes its exact address
      into connect-src next to api-config.json), no plugins, no framing of forms. Even if something
      slipped in, it could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Lcw5yL1bPTrPwcuebpViasVaQ46m5r877JUWsW6BxEg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fH+xgOfPGEIZdBOH2wjWl2hPnyEuSCB7+Q4Vd/hJZc0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Nuddies · Atelier</title>
 <meta name="description" content="Build your goddess · the Nuddies trait generator." />
@@ -129,6 +129,10 @@
   .thumb.none{display:grid;place-items:center;color:var(--mauve);font-size:9px;letter-spacing:.1em;}
   .frame.loading::after{animation:pulse 1.1s ease-in-out infinite;}
   @keyframes pulse{50%{opacity:.15;}}
+  .order-row{margin-top:10px;}
+  @media(max-width:860px){.order-row{max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}}
+  .order-row .btn{width:100%;}
+  @media(min-width:861px){.order-row{display:none!important;}}
   .install-row{margin-top:10px;}
   @media(max-width:860px){.install-row{max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}}
   .install-row .btn{width:100%;}
@@ -237,6 +241,7 @@
         <button class="btn" id="resetAll" type="button" aria-label="Reset to a blank goddess">↺ Reset</button>
         <button class="btn" id="randomAll">⟳ Summon at Random</button>
         <button class="btn btn--gold" id="download">↓ Save Portrait</button>
+        <button class="btn btn--gold" id="sendOrder" type="button" hidden>Send to The Order</button>
       </div>
       <!-- Account chip (F-12) — shown by accounts.js only when accounts are switched on. -->
       <button class="acct-chip" id="acctChip" type="button" hidden aria-haspopup="dialog">
@@ -261,6 +266,7 @@
           <button class="btn" id="randomAllM">⟳ Random</button>
           <button class="btn btn--gold" id="downloadM">↓ Save</button>
         </div>
+        <div class="order-row" id="orderRowM" hidden><button class="btn btn--gold" id="sendOrderM" type="button">Send to The Order</button></div>
         <div class="acct-row" id="acctRow" hidden>
           <button class="btn" id="acSetPfp" type="button">◉ Set as PFP</button>
           <button class="btn" id="acSaveCreation" type="button">☆ Save to Creations</button>
@@ -486,6 +492,7 @@ async function boot(){
   CATS.forEach(c=>{ state[c.name]=0; });
   buildControls(); render();
   $('status').textContent=liveText();
+  showSend();
   window.Atelier.ready=true; dispatchEvent(new Event('atelier:ready'));
 }
 // Small bridge for accounts.js (F-12): read the current look as {category: trait file|null} and
@@ -516,8 +523,9 @@ const touch=matchMedia('(pointer: coarse)').matches;
 let saveURL=null;
 function stamp(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
   return 'nuddies-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.png'; }
+function composite(sel){ ctx.clearRect(0,0,SZ,SZ); if(!bgActive()) backdrop(); sel.forEach(im=>ctx.drawImage(im,0,0,SZ,SZ)); }
 function exportPNG(sel){
-  ctx.clearRect(0,0,SZ,SZ); if(!bgActive()) backdrop(); sel.forEach(im=>ctx.drawImage(im,0,0,SZ,SZ));
+  composite(sel);
   const url=canvas.toDataURL('image/png');             // lossless PNG at full canvas size
   const bin=atob(url.split(',')[1]), u8=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
@@ -549,8 +557,8 @@ function sendToOrder(){
   ORDER_ORIGINS.forEach(o=>{ try{ parent.postMessage({nu:'atelier-goddess',img},o); }catch(e){} });
   $('status').textContent='She is yours. Sent to The Order.';
 }
-const doSave=async()=>{
-  if(!M) return;
+// Waits for every selected layer. Returns null (after saying why) if any of them failed to load.
+async function loadSelected(verb){
   // Every selected layer must be fully decoded first; a layer that failed to load aborts the
   // save rather than exporting a Nuddie with a trait missing.
   const sel=selected().map(layer);
@@ -562,8 +570,13 @@ const doSave=async()=>{
     $('status').textContent=liveText();
   }
   const missing=sel.filter(im=>!im._ok||!im.naturalWidth).length;
-  if(missing){ alert('Not saved: '+missing+' trait layer(s) failed to load. Check your connection and try again.'); return; }
-  const out=exportPNG(sel);
+  if(missing){ alert('Not '+verb+': '+missing+' trait layer(s) failed to load. Check your connection and try again.'); return null; }
+  return { sel, waited };
+}
+const doSave=async()=>{
+  if(!M) return;
+  const got=await loadSelected('saved'); if(!got) return;
+  const {sel,waited}=got, out=exportPNG(sel);
   if(EMBED_ORDER){ sendToOrder(); return; }
   // Phones: share sheet first, but only while the tap is still "live" — after a wait, the save
   // sheet's own buttons provide a fresh tap.
@@ -578,6 +591,39 @@ const doSave=async()=>{
   const a=document.createElement('a'); a.download=out.name; a.href=saveURL; a.style.display='none';
   document.body.appendChild(a); a.click(); a.remove();
 };
+// --- Send to The Order -----------------------------------------------------
+// Handshake hand-back. While framed, The Order posts {type:'nuddies-order-hello', v:1, nonce}; only
+// then does the send button appear. The build goes to that one verified origin (never '*') and holds
+// the picture and trait names only: nothing from the account.
+let orderPeer=null, sending=false;
+const orderOrigin=o=>ORDER_ORIGINS.includes(o) || (location.hostname==='localhost' && /^http:\/\/localhost(:\d+)?$/.test(o));
+function showSend(){ const on=!!(M&&orderPeer); $('sendOrder').hidden=!on; $('orderRowM').hidden=!on; }
+addEventListener('message',e=>{
+  if(window.parent===window || e.source!==window.parent || !orderOrigin(e.origin)) return;
+  const d=e.data;
+  if(!d || d.type!=='nuddies-order-hello' || d.v!==1 || typeof d.nonce!=='string' || !/^[\w-]{8,128}$/.test(d.nonce)) return;
+  orderPeer={origin:e.origin, nonce:d.nonce}; showSend();
+});
+const MAX_SEND=8000000;   // characters of the data URL
+const doSend=async()=>{
+  if(!M||!orderPeer||sending) return;
+  sending=true;
+  try{
+    const peer=orderPeer;
+    // Names are read at the same moment as the layers, so they always describe the picture sent.
+    const traits=CATS.map(c=>({ category:c.name, o:c.options[state[c.name]] })).filter(t=>t.o&&t.o.src)
+      .map(t=>({ category:t.category, name:t.o.name }));
+    const got=await loadSelected('sent'); if(!got) return;
+    composite(got.sel);
+    let image=canvas.toDataURL('image/png');
+    if(image.length>MAX_SEND) image=canvas.toDataURL('image/webp',0.92);
+    render();   // the canvas goes back to the current picks if they changed while layers loaded
+    if(image.length>MAX_SEND){ $('status').textContent='Not sent: the picture is too large.'; return; }
+    window.parent.postMessage({type:'nuddies-order-build', v:1, nonce:peer.nonce, image, traits}, peer.origin);
+    $('status').textContent='Sent to The Order.';
+  } finally { sending=false; }
+};
+['sendOrder','sendOrderM'].forEach(id=>{ $(id).onclick=doSend; });
 // --- Reset -----------------------------------------------------------------
 // Clears the build back to a blank goddess (every trait None, base Nu skin: the same look the
 // Atelier opens with) so a new one can be built. One tap, no dialog; for 6 seconds the button
