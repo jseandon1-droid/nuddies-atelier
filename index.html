@@ -8,28 +8,28 @@
      accounts API (the publish job of .github/workflows/accounts-api.yml writes its exact address
      into connect-src next to api-config.json), no plugins, no framing of forms. Even if something
      slipped in, it could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uYqCKMvnFFP/s0Ud5Eo7XC5p67d8dmLE+0lcNIvIpcY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yO+xHyz9GgD6jDlq/TPJ/5ERHmLJMdmjacx1c8JpudU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Nuddies · Atelier</title>
-<meta name="description" content="Build your goddess · the Nuddies trait generator." />
+<meta name="description" content="Build your Nuddies · the Nuddies trait generator." />
 <meta name="theme-color" content="#0B0A0F" />
 <!-- Link previews (X, iMessage, Discord, Telegram, Facebook, LinkedIn…). Absolute URLs are required. -->
 <link rel="canonical" href="https://atelier.nuddiesnwo.xyz/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Nuddies" />
 <meta property="og:url" content="https://atelier.nuddiesnwo.xyz/" />
-<meta property="og:title" content="Nuddies · Atelier · build your goddess" />
-<meta property="og:description" content="Mix 1,125 Nuddies traits across 8 layers and save your goddess in full quality. Free, no wallet needed." />
+<meta property="og:title" content="Nuddies · Atelier · build your Nuddies" />
+<meta property="og:description" content="Mix 1,125 Nuddies traits across 8 layers and save your Nuddies in full quality. Free, no wallet needed." />
 <meta property="og:image" content="https://atelier.nuddiesnwo.xyz/og-image.png?v=2" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Nuddies Atelier · three goddess portraits beside the Nuddies wordmark" />
+<meta property="og:image:alt" content="Nuddies Atelier · three Nuddies portraits beside the Nuddies wordmark" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Nuddies · Atelier · build your goddess" />
-<meta name="twitter:description" content="Mix 1,125 Nuddies traits across 8 layers and save your goddess in full quality." />
+<meta name="twitter:title" content="Nuddies · Atelier · build your Nuddies" />
+<meta name="twitter:description" content="Mix 1,125 Nuddies traits across 8 layers and save your Nuddies in full quality." />
 <meta name="twitter:image" content="https://atelier.nuddiesnwo.xyz/og-image.png?v=2" />
-<meta name="twitter:image:alt" content="Nuddies Atelier · three goddess portraits beside the Nuddies wordmark" />
+<meta name="twitter:image:alt" content="Nuddies Atelier · three Nuddies portraits beside the Nuddies wordmark" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="32x32" href="icons/v2/favicon-32.png" />
 <link rel="icon" type="image/svg+xml" href="icons/v2/nu.svg" />
@@ -242,7 +242,7 @@
   <header>
     <div class="brand">
       <h1><a id="brandHome" href="https://nuddiesnwo.xyz/" aria-label="Nuddies home">NUDDIES</a></h1>
-      <p>Atelier of the Nu World Order · build your goddess</p>
+      <p>Atelier of the Nu World Order · build your Nuddies</p>
     </div>
     <!-- Site menu. Shown only when the Atelier is not framed. -->
     <nav class="sitenav" id="siteNav" aria-label="Nuddies site" hidden>
@@ -252,7 +252,7 @@
     <div class="hright">
       <div class="actions">
         <button class="btn" id="install" hidden>⤓ Install App</button>
-        <button class="btn" id="resetAll" type="button" aria-label="Reset to a blank goddess">↺ Reset</button>
+        <button class="btn" id="resetAll" type="button" aria-label="Reset to a blank Nuddies">↺ Reset</button>
         <button class="btn" id="randomAll">⟳ Summon at Random</button>
         <button class="btn btn--gold" id="download">↓ Save Portrait</button>
         <button class="btn btn--gold" id="sendOrder" type="button" hidden>Send to The Order</button>
@@ -272,11 +272,11 @@
     <section>
       <div class="stage-wrap">
         <div class="frame">
-          <canvas id="stage" width="1000" height="1000" aria-label="Your goddess"></canvas>
+          <canvas id="stage" width="1000" height="1000" aria-label="Your Nuddies"></canvas>
           <div id="shimmer"></div>
         </div>
         <div class="stage-actions">
-          <button class="btn" id="resetAllM" type="button" aria-label="Reset to a blank goddess">↺ Reset</button>
+          <button class="btn" id="resetAllM" type="button" aria-label="Reset to a blank Nuddies">↺ Reset</button>
           <button class="btn" id="randomAllM">⟳ Random</button>
           <button class="btn btn--gold" id="downloadM">↓ Save</button>
         </div>
@@ -298,7 +298,7 @@
     <div class="panel nu-find">
       <label class="nu-row">
         <div class="nu-field"><span class="nu-ico" aria-hidden="true">⌕</span><div>
-          <div class="lbl">Find a goddess</div>
+          <div class="lbl">Find a Nuddies</div>
           <input class="nu-q" id="nuQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Number or name" />
         </div></div>
         <button class="step" id="nuClear" type="button" aria-label="Clear search" hidden>×</button>
@@ -311,7 +311,7 @@
     </div>
     <p class="foot" id="nuCount" aria-live="polite"></p>
     <div class="nu-grid" id="nuGrid"></div>
-    <div class="nu-empty" id="nuEmpty" hidden>No goddess answers to that. Try another name, or a number from 1 to 2,222.</div>
+    <div class="nu-empty" id="nuEmpty" hidden>No Nuddies answers to that. Try another name, or a number from 1 to 2,222.</div>
     <button class="btn" id="nuMore" type="button" hidden>Show more</button>
   </section>
 </div>
@@ -333,10 +333,10 @@
     </div>
   </div>
 </div>
-<div class="sheet" id="saveSheet" hidden role="dialog" aria-modal="true" aria-label="Save your goddess">
+<div class="sheet" id="saveSheet" hidden role="dialog" aria-modal="true" aria-label="Save your Nuddies">
   <div class="sheet-card">
-    <img id="saveImg" alt="Your goddess, ready to save" />
-    <p class="sheet-hint" id="saveHint">Your goddess is ready</p>
+    <img id="saveImg" alt="Your Nuddies, ready to save" />
+    <p class="sheet-hint" id="saveHint">Your Nuddies is ready</p>
     <p class="sheet-meta">1000 × 1000 PNG · lossless · full quality</p>
     <div class="sheet-actions">
       <button class="btn btn--gold" id="saveShare" hidden>Save to Photos / Share</button>
@@ -557,7 +557,7 @@ function openSheet(out, msg){
   const link=$('saveLink'); link.href=saveURL; link.download=out.name;
   const sh=$('saveShare'); sh.hidden=!canShareFile(out.file);
   sh.onclick=async()=>{ try{ await navigator.share({files:[out.file],title:'Nuddies'}); }catch(e){} };
-  $('saveHint').textContent=msg||(touch?'Press and hold the image to save it, or use a button below':'Your goddess is ready');
+  $('saveHint').textContent=msg||(touch?'Press and hold the image to save it, or use a button below':'Your Nuddies is ready');
   $('saveSheet').hidden=false;
 }
 $('saveClose').onclick=()=>{ $('saveSheet').hidden=true; };
@@ -648,14 +648,14 @@ const doSend=async()=>{
 let undoSnap=null, undoT=0;
 function isClean(){ return CATS.every(c=>state[c.name]===0); }
 function setResetLabel(undo){ ['resetAll','resetAllM'].forEach(id=>{ const b=$(id); if(!b) return;
-  b.textContent=undo?'↶ Undo':'↺ Reset'; b.setAttribute('aria-label',undo?'Undo reset':'Reset to a blank goddess'); b.classList.toggle('btn--undo',undo); }); }
+  b.textContent=undo?'↶ Undo':'↺ Reset'; b.setAttribute('aria-label',undo?'Undo reset':'Reset to a blank Nuddies'); b.classList.toggle('btn--undo',undo); }); }
 const doReset=()=>{ if(!M) return;
   if(undoSnap){ const s=undoSnap; undoSnap=null; clearTimeout(undoT); setResetLabel(false);
-    CATS.forEach(c=>state[c.name]=s[c.name]); lastStep=null; wantShimmer=true; render(); $('status').textContent='Your goddess is back.'; return; }
-  if(isClean()){ $('status').textContent='Already a blank goddess. Pick traits to build her.'; return; }
+    CATS.forEach(c=>state[c.name]=s[c.name]); lastStep=null; wantShimmer=true; render(); $('status').textContent='Your Nuddies is back.'; return; }
+  if(isClean()){ $('status').textContent='Already a blank Nuddies. Pick traits to build her.'; return; }
   undoSnap=snapshot(); CATS.forEach(c=>state[c.name]=0); lastStep=null; wantShimmer=true;
   document.querySelectorAll('#controls .panel.open').forEach(p=>p.classList.remove('open'));
-  render(); setResetLabel(true); $('status').textContent='Cleared. Build your next goddess.';
+  render(); setResetLabel(true); $('status').textContent='Cleared. Build your next Nuddies.';
   clearTimeout(undoT); undoT=setTimeout(()=>{ undoSnap=null; setResetLabel(false); $('status').textContent=liveText(); },6000);
 };
 ['resetAll','resetAllM'].forEach(id=>{const b=$(id); if(b) b.onclick=doReset;});

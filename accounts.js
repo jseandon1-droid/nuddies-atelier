@@ -282,7 +282,7 @@
       <section data-view="auth" hidden>
         <img class="ac-logo" src="icons/v2/icon-512.png" alt="" width="56" height="56">
         <h2 class="ac-h ac-center">Enter the Atelier</h2>
-        <p class="ac-sub">Keep your creations. Wear your goddess.</p>
+        <p class="ac-sub">Keep your creations. Wear your Nuddies.</p>
         <div class="ac-tabs" role="tablist" aria-label="Account">
           <button type="button" role="tab" id="acTabIn" aria-selected="true">Sign in</button>
           <button type="button" role="tab" id="acTabUp" aria-selected="false">Create account</button>
@@ -346,7 +346,7 @@
         </div>
         <div class="ac-sec"><h3>My creations</h3><span id="acCount"></span></div>
         <div class="ac-grid" id="acCreations"></div>
-        <p class="ac-empty" id="acNoCreations" hidden>Nothing saved yet. Build a goddess and tap “Save to creations”.</p>
+        <p class="ac-empty" id="acNoCreations" hidden>Nothing saved yet. Build a Nuddies and tap “Save to creations”.</p>
         <button class="btn ac-more" id="acMore" type="button" hidden>Show more</button>
         <div id="acHoldBox" hidden style="display:flex;flex-direction:column;gap:12px">
           <div class="ac-sec"><h3>My holdings</h3><span id="acWalletShort"></span></div>
@@ -741,13 +741,13 @@
 
   // ---------------------------------------------------------------- stage buttons
   async function saveCreation(asPfp) {
-    if (!session) return openAuth(asPfp ? 'Create a free account to wear this goddess as your PFP.' : 'Create a free account to keep your creations.');
+    if (!session) return openAuth(asPfp ? 'Create a free account to wear this Nuddies as your PFP.' : 'Create a free account to keep your creations.');
     try {
       const r = await api('POST', '/v1/creations', { combo: window.Atelier.combo() });
       if (!r.existed && ME) ME.creations++;
       if (asPfp) {
         const p = await api('PUT', '/v1/pfp', { kind: 'creation', id: r.id });
-        ME.pfp = p.pfp; refreshChrome(); toast('This goddess is now your PFP.');
+        ME.pfp = p.pfp; refreshChrome(); toast('This Nuddies is now your PFP.');
       } else toast(r.existed ? 'Already in your creations.' : 'Saved to your creations.');
     } catch (e) { toast(message(e)); }
   }

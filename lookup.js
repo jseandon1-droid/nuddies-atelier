@@ -68,7 +68,7 @@
     } else results = pool;
     shown = PAGE;
     $('nuCount').textContent = note || (raw ? (results.length === 1 ? '1 match' : fmt(results.length) + ' matches')
-      : fmt(results.length) + (filter === 'one' ? ' one-of-ones' : ' goddesses'));
+      : fmt(results.length) + (filter === 'one' ? ' one-of-ones' : ' Nuddies'));
     render(true);
   }
   function render(fresh) {
