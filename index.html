@@ -8,7 +8,7 @@
      accounts API (the publish job of .github/workflows/accounts-api.yml writes its exact address
      into connect-src next to api-config.json), no plugins, no framing of forms. Even if something
      slipped in, it could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fH+xgOfPGEIZdBOH2wjWl2hPnyEuSCB7+Q4Vd/hJZc0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uYqCKMvnFFP/s0Ud5Eo7XC5p67d8dmLE+0lcNIvIpcY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Nuddies · Atelier</title>
 <meta name="description" content="Build your goddess · the Nuddies trait generator." />
@@ -55,8 +55,16 @@
   header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;
     padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:30px;}
   .brand h1{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.26em;font-size:clamp(24px,4.4vw,40px);
-    margin:0;line-height:1;background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    margin:0;line-height:1;}
+  /* The padding and matching negative margin give a 44px+ tap area without moving anything. */
+  .brand h1 a{display:inline-block;padding:10px 0;margin:-10px 0;text-decoration:none;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold)) content-box;
     -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sitenav{display:flex;flex-wrap:wrap;gap:4px 24px;}
+  .sitenav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--mauve);
+    text-decoration:none;font-size:11px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:color .25s;}
+  .sitenav a:hover{color:var(--gold-bright);}
+  .brand h1 a:focus-visible,.sitenav a:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
   .brand p{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(14px,2vw,19px);
     color:var(--mauve);margin:8px 0 0;letter-spacing:.02em;}
   .actions{display:flex;gap:12px;flex-wrap:wrap;}
@@ -170,8 +178,9 @@
   .acct-row{display:flex;gap:10px;margin-top:10px;}
   .acct-row .btn{flex:1;text-align:center;}
   @media(max-width:860px){
-    header{flex-wrap:nowrap;align-items:center;}
-    .brand{min-width:0;}
+    header{align-items:center;column-gap:12px;row-gap:8px;}
+    .brand{flex:1 1 0;min-width:0;}
+    .sitenav{order:1;flex:1 0 100%;}
     .acct-row{max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}
     .acct-row .btn{padding:10px 8px;font-size:11px;letter-spacing:.12em;}
   }
@@ -232,9 +241,14 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>NUDDIES</h1>
+      <h1><a id="brandHome" href="https://nuddiesnwo.xyz/" aria-label="Nuddies home">NUDDIES</a></h1>
       <p>Atelier of the Nu World Order · build your goddess</p>
     </div>
+    <!-- Site menu. Shown only when the Atelier is not framed. -->
+    <nav class="sitenav" id="siteNav" aria-label="Nuddies site" hidden>
+      <a href="https://nuddiesnwo.xyz/">Home</a>
+      <a href="https://nuddiesnwo.xyz/the-order/">The Order</a>
+    </nav>
     <div class="hright">
       <div class="actions">
         <button class="btn" id="install" hidden>⤓ Install App</button>
@@ -343,6 +357,9 @@ const canvas=document.getElementById('stage'), ctx=canvas.getContext('2d');
 ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
 const state={}; const imgs=new Map();
 const $=id=>document.getElementById(id);
+// Framed (The Order's quest iframe has no top navigation): no links out, the brand is plain text.
+if(window.parent===window) $('siteNav').hidden=false;
+else { $('brandHome').removeAttribute('href'); $('brandHome').removeAttribute('aria-label'); }
 let _raf=false; function scheduleRender(){ if(_raf)return; _raf=true; requestAnimationFrame(()=>{ _raf=false; render(); }); }
 // Layers load as lossless WebP (pixel-identical to the PNG masters, ~40% smaller). Each image is
 // decoded off the main thread before it is ever drawn, so compositing never stutters. If a
