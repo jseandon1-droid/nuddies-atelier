@@ -12,6 +12,8 @@
     src: (it, kind) => 'collection/' + (kind === 'art' ? 'art' : 'thumbs') + '/' + it.mint + '.webp',
   };
   const PAGE = 32;
+  // Internal art codes at the end of some on-chain trait values. Hidden on screen only; the data keeps them.
+  const TRAIT_CODE = / (?:AG|BEP|BS|CEG|CGSM|CS|DFOM|EFM|EP|GFM|NM|OFS|OFV|SS|SSFG|SoVF|TCEGF|TF)$/;
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString('en-US');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -34,7 +36,8 @@
     Promise.resolve(CFG.src(it, kind)).then((u) => { if (gen == null || gen === paintGen) img.src = u; }).catch(() => {});
   }
   // Grid card: srcset/sizes so the browser picks the smallest source that is still sharp.
-  const GRID_SIZES = '(max-width: 860px) calc(50vw - 25px), 216px';
+  // Follows .nu-grid's columns: two on phones, then four, then five, capped by the 1100px page.
+  const GRID_SIZES = '(max-width: 860px) calc(50vw - 21px), (max-width: 950px) calc(25vw - 22px), (max-width: 1099px) calc(20vw - 21px), 199px';
   function paintCard(img, it, gen) {
     Promise.all([CFG.src(it, 'thumb'), CFG.src(it, 'art')]).then(([t, a]) => {
       if (gen !== paintGen) return;
@@ -65,7 +68,7 @@
     } else results = pool;
     shown = PAGE;
     $('nuCount').textContent = note || (raw ? (results.length === 1 ? '1 match' : fmt(results.length) + ' matches')
-      : fmt(results.length) + (filter === 'one' ? ' one-of-ones' : ' goddesses'));
+      : fmt(results.length) + (filter === 'one' ? ' one-of-ones' : ' Nuddies'));
     render(true);
   }
   function render(fresh) {
@@ -95,7 +98,7 @@
     $('nuGiven').hidden = !it.given; $('nuGiven').textContent = it.given;
     $('nuMeta').textContent = [it.set ? '1:1 · ' + it.set : '', it.rank ? 'Rarity rank ' + fmt(it.rank) : ''].filter(Boolean).join('  ·  ');
     const tr = $('nuTraits'); tr.textContent = ''; tr.hidden = !it.traits.length;
-    it.traits.forEach(([k, v]) => { const d = el('div', 'nu-t'); d.append(el('div', 'lbl', k), el('div', 'val', v)); tr.append(d); });
+    it.traits.forEach(([k, v]) => { const d = el('div', 'nu-t'); d.append(el('div', 'lbl', k), el('div', 'val', v.replace(TRAIT_CODE, ''))); tr.append(d); });
     $('nuLink').href = 'https://magiceden.us/item-details/' + it.mint;
     $('nuPos').textContent = fmt(idx + 1) + ' / ' + fmt(results.length);
     $('nuPrev').disabled = idx <= 0; $('nuNext').disabled = idx >= results.length - 1;

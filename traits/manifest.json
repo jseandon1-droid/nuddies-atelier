@@ -69,7 +69,7 @@
           "weight": 100
         },
         {
-          "name": "Inferno",
+          "name": "INFERNO",
           "file": "inferno.png",
           "weight": 100
         },
@@ -384,27 +384,27 @@
           "weight": 100
         },
         {
-          "name": "Blue Inferno",
+          "name": "Blue INFERNO",
           "file": "blue-inferno.png",
           "weight": 100
         },
         {
-          "name": "Yellow Inferno",
+          "name": "Yellow INFERNO",
           "file": "yellow-inferno.png",
           "weight": 100
         },
         {
-          "name": "Grey Inferno",
+          "name": "Grey INFERNO",
           "file": "grey-inferno.png",
           "weight": 100
         },
         {
-          "name": "Cyan Inferno",
+          "name": "Cyan INFERNO",
           "file": "cyan-inferno.png",
           "weight": 100
         },
         {
-          "name": "Crimson Inferno",
+          "name": "Crimson INFERNO",
           "file": "crimson-inferno.png",
           "weight": 100
         },
@@ -488,17 +488,17 @@
           "weight": 100
         },
         {
-          "name": "Eternal Hellwings",
+          "name": "Eternal Hellwing",
           "file": "eternal-hellwings.png",
           "weight": 100
         },
         {
-          "name": "Red Eternal Hellwings",
+          "name": "Red Eternal Hellwing",
           "file": "red-eternal-hellwings.png",
           "weight": 100
         },
         {
-          "name": "Frost Eternal Hellwings",
+          "name": "Frost Eternal Hellwing",
           "file": "frost-eternal-hellwings.png",
           "weight": 100
         },
@@ -668,12 +668,12 @@
           "weight": 100
         },
         {
-          "name": "Heaven's Gemini Blades",
+          "name": "Heaven’s Gemini Blades",
           "file": "heavens-gemini-blades.png",
           "weight": 100
         },
         {
-          "name": "Silver Heaven's Gemini Blades",
+          "name": "Silver Heaven’s Gemini Blades",
           "file": "silver-heavens-gemini-blades.png",
           "weight": 100
         },
@@ -1452,7 +1452,7 @@
           "weight": 100
         },
         {
-          "name": "SnapBack",
+          "name": "Snapback",
           "file": "snapback.png",
           "weight": 100
         },
@@ -1462,7 +1462,7 @@
           "weight": 100
         },
         {
-          "name": "Undercut",
+          "name": "Under Cut",
           "file": "undercut.png",
           "weight": 100
         },
@@ -1557,22 +1557,22 @@
           "weight": 100
         },
         {
-          "name": "Blue Undercut",
+          "name": "Blue Under Cut",
           "file": "blue-undercut.png",
           "weight": 100
         },
         {
-          "name": "Purple Undercut",
+          "name": "Purple Under Cut",
           "file": "purple-undercut.png",
           "weight": 100
         },
         {
-          "name": "Green Undercut",
+          "name": "Green Under Cut",
           "file": "green-undercut.png",
           "weight": 100
         },
         {
-          "name": "Silver Undercut",
+          "name": "Silver Under Cut",
           "file": "silver-undercut.png",
           "weight": 100
         },
@@ -1602,27 +1602,27 @@
           "weight": 100
         },
         {
-          "name": "Mint SnapBack",
+          "name": "Mint Snapback",
           "file": "mint-snapback.png",
           "weight": 100
         },
         {
-          "name": "Peach SnapBack",
+          "name": "Peach Snapback",
           "file": "peach-snapback.png",
           "weight": 100
         },
         {
-          "name": "Green SnapBack",
+          "name": "Green Snapback",
           "file": "green-snapback.png",
           "weight": 100
         },
         {
-          "name": "Purple SnapBack",
+          "name": "Purple Snapback",
           "file": "purple-snapback.png",
           "weight": 100
         },
         {
-          "name": "Blue SnapBack",
+          "name": "Blue Snapback",
           "file": "blue-snapback.png",
           "weight": 100
         },
@@ -2541,12 +2541,12 @@
           "weight": 100
         },
         {
-          "name": "Assassins Set",
+          "name": "Assasins Set",
           "file": "assassins-set.png",
           "weight": 100
         },
         {
-          "name": "Army Jersey",
+          "name": "Army Jerseys",
           "file": "army-jersey.png",
           "weight": 100
         },
@@ -2661,7 +2661,7 @@
           "weight": 100
         },
         {
-          "name": "Leather Shirt",
+          "name": "Leather Shirts",
           "file": "leather-shirt.png",
           "weight": 100
         },
@@ -2681,7 +2681,7 @@
           "weight": 100
         },
         {
-          "name": "Nu Basket Jersey",
+          "name": "NU Basket Jersey",
           "file": "nu-basket-jersey.png",
           "weight": 100
         },
@@ -3266,52 +3266,52 @@
           "weight": 100
         },
         {
-          "name": "Monochrome Nu Basket Jersey",
+          "name": "Monochrome NU Basket Jersey",
           "file": "monochrome-nu-basket-jersey.png",
           "weight": 100
         },
         {
-          "name": "Orange Nu Basket Jersey",
+          "name": "Orange NU Basket Jersey",
           "file": "orange-nu-basket-jersey.png",
           "weight": 100
         },
         {
-          "name": "Blue Nu Basket Jersey",
+          "name": "Blue NU Basket Jersey",
           "file": "blue-nu-basket-jersey.png",
           "weight": 100
         },
         {
-          "name": "Lime Nu Basket Jersey",
+          "name": "Lime NU Basket Jersey",
           "file": "lime-nu-basket-jersey.png",
           "weight": 100
         },
         {
-          "name": "Magenta Nu Basket Jersey",
+          "name": "Magenta NU Basket Jersey",
           "file": "magenta-nu-basket-jersey.png",
           "weight": 100
         },
         {
-          "name": "Teal Leather Shirt",
+          "name": "Teal Leather Shirts",
           "file": "teal-leather-shirt.png",
           "weight": 100
         },
         {
-          "name": "Magenta Leather Shirt",
+          "name": "Magenta Leather Shirts",
           "file": "magenta-leather-shirt.png",
           "weight": 100
         },
         {
-          "name": "Silver Leather Shirt",
+          "name": "Silver Leather Shirts",
           "file": "silver-leather-shirt.png",
           "weight": 100
         },
         {
-          "name": "Maroon Leather Shirt",
+          "name": "Maroon Leather Shirts",
           "file": "maroon-leather-shirt.png",
           "weight": 100
         },
         {
-          "name": "Purple Leather Shirt",
+          "name": "Purple Leather Shirts",
           "file": "purple-leather-shirt.png",
           "weight": 100
         },
@@ -3816,57 +3816,57 @@
           "weight": 100
         },
         {
-          "name": "Monochrome Army Jersey",
+          "name": "Monochrome Army Jerseys",
           "file": "monochrome-army-jersey.png",
           "weight": 100
         },
         {
-          "name": "Blue Army Jersey",
+          "name": "Blue Army Jerseys",
           "file": "blue-army-jersey.png",
           "weight": 100
         },
         {
-          "name": "Purple Army Jersey",
+          "name": "Purple Army Jerseys",
           "file": "purple-army-jersey.png",
           "weight": 100
         },
         {
-          "name": "Green Army Jersey",
+          "name": "Green Army Jerseys",
           "file": "green-army-jersey.png",
           "weight": 100
         },
         {
-          "name": "Magenta Army Jersey",
+          "name": "Magenta Army Jerseys",
           "file": "magenta-army-jersey.png",
           "weight": 100
         },
         {
-          "name": "Monochrome Assassins Set",
+          "name": "Monochrome Assasins Set",
           "file": "monochrome-assassins-set.png",
           "weight": 100
         },
         {
-          "name": "Cyan Assassins Set",
+          "name": "Cyan Assasins Set",
           "file": "cyan-assassins-set.png",
           "weight": 100
         },
         {
-          "name": "Green Assassins Set",
+          "name": "Green Assasins Set",
           "file": "green-assassins-set.png",
           "weight": 100
         },
         {
-          "name": "Brown Assassins Set",
+          "name": "Brown Assasins Set",
           "file": "brown-assassins-set.png",
           "weight": 100
         },
         {
-          "name": "Magenta Assassins Set",
+          "name": "Magenta Assasins Set",
           "file": "magenta-assassins-set.png",
           "weight": 100
         },
         {
-          "name": "Indigo Assassins Set",
+          "name": "Indigo Assasins Set",
           "file": "indigo-assassins-set.png",
           "weight": 100
         },
@@ -3980,7 +3980,7 @@
           "weight": 100
         },
         {
-          "name": "Guns N' Gold",
+          "name": "Guns N’Gold",
           "file": "guns-n-gold.png",
           "weight": 100
         },
@@ -3990,7 +3990,7 @@
           "weight": 100
         },
         {
-          "name": "Eternal Trinity's Starbolt",
+          "name": "Eternal Trinity’s Starbolt",
           "file": "eternal-trinitys-starbolt.png",
           "weight": 100
         },
@@ -4135,37 +4135,37 @@
           "weight": 100
         },
         {
-          "name": "Cyan Guns N' Gold",
+          "name": "Cyan Guns N’Gold",
           "file": "cyan-guns-n-gold.png",
           "weight": 100
         },
         {
-          "name": "Green Guns N' Gold",
+          "name": "Green Guns N’Gold",
           "file": "green-guns-n-gold.png",
           "weight": 100
         },
         {
-          "name": "Pink Guns N' Gold",
+          "name": "Pink Guns N’Gold",
           "file": "pink-guns-n-gold.png",
           "weight": 100
         },
         {
-          "name": "Purple Guns N' Gold",
+          "name": "Purple Guns N’Gold",
           "file": "purple-guns-n-gold.png",
           "weight": 100
         },
         {
-          "name": "Blue Guns N' Gold",
+          "name": "Blue Guns N’Gold",
           "file": "blue-guns-n-gold.png",
           "weight": 100
         },
         {
-          "name": "Silver Guns N' Gold",
+          "name": "Silver Guns N’Gold",
           "file": "silver-guns-n-gold.png",
           "weight": 100
         },
         {
-          "name": "Black Guns N' Gold",
+          "name": "Black Guns N’Gold",
           "file": "black-guns-n-gold.png",
           "weight": 100
         },
@@ -4355,37 +4355,37 @@
           "weight": 100
         },
         {
-          "name": "Black Eternal Trinity's Starbolt",
+          "name": "Black Eternal Trinity’s Starbolt",
           "file": "black-eternal-trinitys-starbolt.png",
           "weight": 100
         },
         {
-          "name": "Silver Eternal Trinity's Starbolt",
+          "name": "Silver Eternal Trinity’s Starbolt",
           "file": "silver-eternal-trinitys-starbolt.png",
           "weight": 100
         },
         {
-          "name": "Cyan Eternal Trinity's Starbolt",
+          "name": "Cyan Eternal Trinity’s Starbolt",
           "file": "cyan-eternal-trinitys-starbolt.png",
           "weight": 100
         },
         {
-          "name": "Salmon Eternal Trinity's Starbolt",
+          "name": "Salmon Eternal Trinity’s Starbolt",
           "file": "salmon-eternal-trinitys-starbolt.png",
           "weight": 100
         },
         {
-          "name": "Lime Eternal Trinity's Starbolt",
+          "name": "Lime Eternal Trinity’s Starbolt",
           "file": "lime-eternal-trinitys-starbolt.png",
           "weight": 100
         },
         {
-          "name": "Pink Eternal Trinity's Starbolt",
+          "name": "Pink Eternal Trinity’s Starbolt",
           "file": "pink-eternal-trinitys-starbolt.png",
           "weight": 100
         },
         {
-          "name": "Purple Eternal Trinity's Starbolt",
+          "name": "Purple Eternal Trinity’s Starbolt",
           "file": "purple-eternal-trinitys-starbolt.png",
           "weight": 100
         }
@@ -4434,7 +4434,7 @@
           "weight": 100
         },
         {
-          "name": "Snake of Verdant Flame",
+          "name": "Snake Of Verdant Flame",
           "file": "snake-of-verdant-flame.png",
           "weight": 100
         },
@@ -5109,37 +5109,37 @@
           "weight": 100
         },
         {
-          "name": "Purple Snake of Verdant Flame",
+          "name": "Purple Snake Of Verdant Flame",
           "file": "purple-snake-of-verdant-flame.png",
           "weight": 100
         },
         {
-          "name": "Teal Snake of Verdant Flame",
+          "name": "Teal Snake Of Verdant Flame",
           "file": "teal-snake-of-verdant-flame.png",
           "weight": 100
         },
         {
-          "name": "Gold Snake of Verdant Flame",
+          "name": "Gold Snake Of Verdant Flame",
           "file": "gold-snake-of-verdant-flame.png",
           "weight": 100
         },
         {
-          "name": "Red Snake of Verdant Flame",
+          "name": "Red Snake Of Verdant Flame",
           "file": "red-snake-of-verdant-flame.png",
           "weight": 100
         },
         {
-          "name": "Magenta Snake of Verdant Flame",
+          "name": "Magenta Snake Of Verdant Flame",
           "file": "magenta-snake-of-verdant-flame.png",
           "weight": 100
         },
         {
-          "name": "Silver Snake of Verdant Flame",
+          "name": "Silver Snake Of Verdant Flame",
           "file": "silver-snake-of-verdant-flame.png",
           "weight": 100
         },
         {
-          "name": "Black Snake of Verdant Flame",
+          "name": "Black Snake Of Verdant Flame",
           "file": "black-snake-of-verdant-flame.png",
           "weight": 100
         },
