@@ -8,7 +8,7 @@
      accounts API (the publish job of .github/workflows/accounts-api.yml writes its exact address
      into connect-src next to api-config.json), no plugins, no framing of forms. Even if something
      slipped in, it could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rZu0d1I62NDLpqNM5K+TfNpYUsZdavm6teq6yWbFMTM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fH+xgOfPGEIZdBOH2wjWl2hPnyEuSCB7+Q4Vd/hJZc0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Nuddies · Atelier</title>
 <meta name="description" content="Build your goddess · the Nuddies trait generator." />
@@ -596,7 +596,7 @@ const doSave=async()=>{
 // then does the send button appear. The build goes to that one verified origin (never '*') and holds
 // the picture and trait names only: nothing from the account.
 let orderPeer=null, sending=false;
-const orderOrigin=o=>o==='https://nuddiesnwo.xyz' || (location.hostname==='localhost' && /^http:\/\/localhost(:\d+)?$/.test(o));
+const orderOrigin=o=>ORDER_ORIGINS.includes(o) || (location.hostname==='localhost' && /^http:\/\/localhost(:\d+)?$/.test(o));
 function showSend(){ const on=!!(M&&orderPeer); $('sendOrder').hidden=!on; $('orderRowM').hidden=!on; }
 addEventListener('message',e=>{
   if(window.parent===window || e.source!==window.parent || !orderOrigin(e.origin)) return;
