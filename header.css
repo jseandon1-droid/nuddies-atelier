@@ -1,4 +1,4 @@
-.top{--mauve:#948BA0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"brand brand brand vsw" "home order sub sub";
+.top{--mauve:#948BA0;display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;grid-template-areas:"brand brand brand brand vsw" "home order col sub sub";
   grid-template-rows:44px;grid-auto-rows:44px;gap:8px;align-items:center;padding:0 12px;flex:none;box-shadow:0 1px 0 var(--line);position:relative;z-index:1;background:var(--void);}
 .top h1{grid-area:brand;justify-self:start;margin:0;font-family:"Cinzel",serif;font-size:19px;letter-spacing:.2em;line-height:1;}
 .top h1 a{color:var(--gold-bright);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;min-width:44px;white-space:nowrap;}
@@ -12,8 +12,28 @@
 #siteNav .vsw{grid-area:vsw;justify-self:end;display:inline-flex;align-items:center;gap:8px;}
 #siteNav .vsw a{letter-spacing:.06em;}
 #siteNav .vsw a[aria-current="page"]{color:var(--gold-bright);}
-/* Embedded in The Order the links are hidden, so the subtitle joins the wordmark row. */
-.top:has(nav[hidden]){grid-template-areas:"brand brand brand vsw";}
-.top:has(nav[hidden]) .sub{grid-area:vsw;}
-@media(min-width:700px){.top{grid-template-columns:auto auto auto minmax(0,1fr) auto;grid-template-areas:"brand home order sub vsw";column-gap:12px;padding:4px 24px;}
-  .top h1{margin-right:12px;}}
+.top .hbtn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--mauve);
+  font-family:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;cursor:pointer;}
+.top .hbtn:hover,.top #navCol[aria-pressed="true"]{color:var(--gold-bright);}
+.top #navCol{grid-area:col;justify-self:start;}
+/* On phones Install App takes the subtitle's place, so the header never grows. */
+.top #installApp{grid-area:sub;justify-self:end;color:var(--gold-bright);}
+.top:has(#installApp:not([hidden])) .sub{display:none;}
+/* Embedded in The Order the links are hidden; the Collection stays beside the wordmark. */
+.top:has(nav[hidden]){grid-template-areas:"brand sub sub sub col";}
+.top:has(nav[hidden]) #navCol{justify-self:end;}
+@media(max-width:439px){.top:has(nav[hidden]) .sub{display:none;}}
+@media(max-width:379px){.top .sub{display:none;}.top nav a,.top .hbtn{font-size:11px;letter-spacing:.06em;}#siteNav .vsw a{font-size:12px;}}
+/* Phones: two free rows, so the second row is never held to the width of the first row's columns. */
+@media(max-width:699px){
+  .top{display:flex;flex-wrap:wrap;gap:4px 8px;}
+  .top::after{content:"";order:3;flex:0 0 100%;}
+  .top h1{order:1;}#siteNav .vsw{order:2;margin-left:auto;}
+  #siteNav>a{order:4;}.top #navCol{order:5;}.top .sub,.top #installApp{order:6;margin:0 0 0 auto;}
+  .top:has(nav[hidden])::after{display:none;}
+  .top:has(nav[hidden]) .sub{order:2;margin-left:auto;}.top:has(nav[hidden]) #navCol{margin-left:auto;}
+}
+@media(min-width:700px){.top{grid-template-columns:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"brand home order col sub install vsw";column-gap:12px;padding:4px 24px;}
+  .top h1{margin-right:12px;}.top #installApp{grid-area:install;}.top:has(#installApp:not([hidden])) .sub{display:block;}
+  .top:has(nav[hidden]){grid-template-areas:"brand sub sub sub sub install col";}}
+@media(min-width:700px) and (max-width:819px){.top:has(#installApp:not([hidden])) .sub{display:none;}}

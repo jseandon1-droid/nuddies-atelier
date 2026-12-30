@@ -523,19 +523,11 @@ function drawFull(){
   ctx.imageSmoothingQuality='high'; composite(es.map(e=>e.im)); return true;
 }
 const ORDER_ORIGINS=['https://nuddiesnwo.xyz','https://www.nuddiesnwo.xyz'];
-const EMBED_ORDER=(()=>{ try{ return window.parent!==window&&new URLSearchParams(location.search).get('embed')==='order'; }catch(e){ return false; } })();
-function sendToOrder(){
-  let img=canvas.toDataURL('image/webp',0.92);
-  if(!/^data:image\/webp/.test(img)) img=canvas.toDataURL('image/jpeg',0.92);
-  ORDER_ORIGINS.forEach(o=>{ try{ parent.postMessage({nu:'atelier-goddess',img},o); }catch(e){} });
-  say('Your Nuddies was sent to The Order.',true);
-}
 async function doSave(){
   if(!M||saving) return;
   saving=true;
   try{
     if(!drawFull()) return;
-    if(EMBED_ORDER){ sendToOrder(); return; }
     const out=exportPNG();
     if((touch||inApp)&&canShareFile(out.file)){
       try{ await navigator.share({files:[out.file],title:'Nuddies'}); return; }
@@ -604,7 +596,6 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='z'){ e.preventDefault(); e.shiftKey?redo():undo(); } else if(k==='y'){ e.preventDefault(); redo(); }
 });
-if(EMBED_ORDER) $('download').textContent='Use as my picture';
 let rs=0;
 addEventListener('resize',()=>{ clearTimeout(rs); rs=setTimeout(()=>{ setArtMax(); if(M&&view==='build'){ if(items[0]&&items[0].clientWidth!==builtW) build(); else center(false); } },150); });
 

@@ -348,13 +348,6 @@ function openSheet(out){
   lastFocus=$('download'); $('saveSheet').hidden=false; behind(true); $('saveClose').focus();
 }
 const ORDER_ORIGINS=['https://nuddiesnwo.xyz','https://www.nuddiesnwo.xyz'];
-const EMBED_ORDER=(()=>{ try{ return window.parent!==window && new URLSearchParams(location.search).get('embed')==='order'; }catch(e){ return false; } })();
-function sendToOrder(){
-  let img=canvas.toDataURL('image/webp',0.92);
-  if(!/^data:image\/webp/.test(img)) img=canvas.toDataURL('image/jpeg',0.92);
-  ORDER_ORIGINS.forEach(o=>{ try{ parent.postMessage({nu:'atelier-goddess',img},o); }catch(e){} });
-  say('Your Nuddies was sent to The Order.',true);
-}
 // Freezes the picks, waits for every full layer, then draws them. Null (after saying why) if one failed.
 async function loadSelected(verb){
   holding=false;
@@ -379,7 +372,6 @@ async function doSave(){
   if(!M) return;
   const got=await loadSelected('saved'); if(!got) return;
   const out=exportPNG();
-  if(EMBED_ORDER){ sendToOrder(); render(); return; }
   render();
   if((touch||inApp)&&!got.waited&&canShareFile(out.file)){
     try{ await navigator.share({files:[out.file],title:'Nuddies'}); return; }
@@ -434,7 +426,6 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='z'){ e.preventDefault(); e.shiftKey?redo():undo(); } else if(k==='y'){ e.preventDefault(); redo(); }
 });
-if(EMBED_ORDER) $('download').textContent='Use as my picture';
 
 async function boot(){
   try{ const res=await fetch(ROOT+'traits/manifest.json',{cache:'no-cache'}); M=await res.json(); }

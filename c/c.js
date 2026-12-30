@@ -389,13 +389,6 @@ addEventListener('keydown',e=>{
 });
 
 const ORDER_ORIGINS=['https://nuddiesnwo.xyz','https://www.nuddiesnwo.xyz'];
-const EMBED_ORDER=(()=>{ try{ return window.parent!==window && new URLSearchParams(location.search).get('embed')==='order'; }catch(e){ return false; } })();
-function sendToOrder(){
-  let img=canvas.toDataURL('image/webp',0.92);
-  if(!/^data:image\/webp/.test(img)) img=canvas.toDataURL('image/jpeg',0.92);
-  ORDER_ORIGINS.forEach(o=>{ try{ parent.postMessage({nu:'atelier-goddess',img},o); }catch(e){} });
-  say('Sent to The Order.');
-}
 async function loadSelected(verb){
   const sel=selected().map(o=>getImg(o,{hi:true}));
   const waited=sel.some(e=>!e._ok&&!e._bad);
@@ -412,7 +405,6 @@ $('download').onclick=async()=>{
   if(!M) return;
   const got=await loadSelected('saved'); if(!got) return;
   const {sel,waited}=got, out=exportPNG(sel);
-  if(EMBED_ORDER){ sendToOrder(); return; }
   if((touch||inApp) && !waited && canShareFile(out.file)){
     try{ await navigator.share({files:[out.file],title:'Nuddies'}); return; }
     catch(e){ if(e&&e.name==='AbortError') return; }
@@ -453,7 +445,6 @@ $('send').onclick=async()=>{
     say('Sent to The Order.');
   } finally { sending=false; }
 };
-if(EMBED_ORDER) $('download').textContent='Use as my picture';
 
 let rs=0;
 addEventListener('resize',()=>{ if(view==='step'&&!gridOn&&M) target=state[CATS[step].name];   // a resize never changes the pick
