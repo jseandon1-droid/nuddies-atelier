@@ -1,0 +1,19 @@
+.top{--mauve:#948BA0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"brand brand brand vsw" "home order sub sub";
+  grid-template-rows:44px;grid-auto-rows:44px;gap:8px;align-items:center;padding:0 12px;flex:none;box-shadow:0 1px 0 var(--line);position:relative;z-index:1;background:var(--void);}
+.top h1{grid-area:brand;justify-self:start;margin:0;font-family:"Cinzel",serif;font-size:19px;letter-spacing:.2em;line-height:1;}
+.top h1 a{color:var(--gold-bright);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;min-width:44px;white-space:nowrap;}
+.top .sub{grid-area:sub;justify-self:end;margin:0;font:italic 400 13px "Cormorant Garamond",serif;letter-spacing:.02em;color:var(--mauve);white-space:nowrap;}
+.top nav{display:contents;}
+.top nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;color:var(--mauve);
+  text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;}
+.top nav a:hover{color:var(--gold-bright);}
+#siteNav>a:nth-child(1){grid-area:home;justify-self:start;}
+#siteNav>a:nth-child(2){grid-area:order;justify-self:start;}
+#siteNav .vsw{grid-area:vsw;justify-self:end;display:inline-flex;align-items:center;gap:8px;}
+#siteNav .vsw a{letter-spacing:.06em;}
+#siteNav .vsw a[aria-current="page"]{color:var(--gold-bright);}
+/* Embedded in The Order the links are hidden, so the subtitle joins the wordmark row. */
+.top:has(nav[hidden]){grid-template-areas:"brand brand brand vsw";}
+.top:has(nav[hidden]) .sub{grid-area:vsw;}
+@media(min-width:700px){.top{grid-template-columns:auto auto auto minmax(0,1fr) auto;grid-template-areas:"brand home order sub vsw";column-gap:12px;padding:4px 24px;}
+  .top h1{margin-right:12px;}}
