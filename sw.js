@@ -12,13 +12,13 @@
      so exports stay pixel-identical to the art.
    - Google Fonts: stale-while-revalidate.
    Bump VERSION only when this file's logic changes; content updates need no bump. */
-const VERSION = 'v4';   // v4: 192px thumbnails, navigation preload, network timeout
+const VERSION = 'v5';   // v5: new app shell; older caches are dropped
 const SHELL = `nuddies-shell-${VERSION}`;
 const ART = `nuddies-art-${VERSION}`;
 const FONTS = `nuddies-fonts-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 const SHELL_FILES = [
-  './', 'index.html', 'accounts.js', 'lookup.js', 'manifest.webmanifest', 'traits/manifest.json',
+  './', 'index.html', 'lookup.js', 'manifest.webmanifest', 'traits/manifest.json',
   'icons/v2/icon-192.png', 'icons/v2/icon-512.png', 'icons/v2/icon-1024.png', 'icons/v2/icon-maskable-192.png',
   'icons/v2/icon-maskable-512.png', 'icons/v2/apple-touch-icon.png', 'icons/v2/apple-touch-icon-1024.png', 'icons/v2/favicon-32.png',
 ];

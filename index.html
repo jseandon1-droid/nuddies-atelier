@@ -4,11 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <!-- Content Security Policy: scripts only from this site (the one inline script block is pinned by its
-     sha256: edit it and the hash must be recomputed), network calls only to this site and the
-     accounts API (the publish job of .github/workflows/accounts-api.yml writes its exact address
-     into connect-src next to api-config.json), no plugins, no framing of forms. Even if something
-     slipped in, it could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yO+xHyz9GgD6jDlq/TPJ/5ERHmLJMdmjacx1c8JpudU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+     sha256: edit it and the hash must be recomputed), network calls and images only from this site,
+     no plugins, no framing of forms. Even if something slipped in, it could not send data anywhere
+     else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eSOYBzYZWf3DSdRk7RSCu9csUDe3NJRa5nfuYhC3eMc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Nuddies · Atelier</title>
 <meta name="description" content="Build your Nuddies · the Nuddies trait generator." />
@@ -155,36 +154,19 @@
   .sheet-meta{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 14px;}
   .sheet-actions{display:flex;flex-direction:column;gap:10px;}
   .sheet-actions .btn{display:block;text-decoration:none;text-align:center;}
-  /* Accounts (F-12): header chip + stage buttons. The account sheet styles live in accounts.js. */
   .hright{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;}
-  /* Desktop: the buttons always have their own header row, so the account chip and Install button
-     arriving after load cannot make the header grow and push the page down. */
+  /* Desktop: the buttons always have their own header row, so the Install button arriving after load
+     cannot make the header grow and push the page down. */
   @media(min-width:861px){.hright{flex:1 0 100%;min-height:44px;justify-content:flex-start;}}
-  .acct-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:220px;padding:4px 14px 4px 4px;border:1px solid var(--line);
-    border-radius:999px;background:var(--obsidian);color:var(--ivory);font-size:13px;letter-spacing:.06em;transition:border-color .25s;}
-  .acct-chip:hover{border-color:var(--gold);}
-  .acct-chip:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
-  .acct-av{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--gold);display:grid;place-items:center;
-    background:var(--void);color:var(--gold);}
-  .acct-chip.signed-in .acct-av{border:1.5px solid var(--gold-bright);}
-  .acct-av canvas,.acct-av img{width:100%;height:100%;object-fit:cover;display:block;}
-  .acct-av .ac-letter{font-family:"Cinzel",serif;font-size:15px;text-transform:uppercase;line-height:1;display:grid;place-items:center;}
-  #acctLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  /* Narrow desktop: keeps all five buttons and the chip on that one row. */
+  /* Narrow desktop: keeps all five buttons on that one row. */
   @media(min-width:861px) and (max-width:900px){
     .hright,.actions{gap:8px;} .actions .btn{padding-left:14px;padding-right:14px;}
-    .hright .acct-chip{max-width:150px;}
   }
-  .acct-row{display:flex;gap:10px;margin-top:10px;}
-  .acct-row .btn{flex:1;text-align:center;}
   @media(max-width:860px){
     header{align-items:center;column-gap:12px;row-gap:8px;}
     .brand{flex:1 1 0;min-width:0;}
     .sitenav{order:1;flex:1 0 100%;}
-    .acct-row{max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}
-    .acct-row .btn{padding:10px 8px;font-size:11px;letter-spacing:.12em;}
   }
-  @media(max-width:420px){ .acct-chip.signed-in{padding-right:4px;} .acct-chip.signed-in #acctLabel{display:none;} }
   .foot{color:var(--mauve);font-size:12px;line-height:1.6;margin-top:8px;letter-spacing:.02em;}
   /* Collection lookup (F-13) — built from the Atelier's own panels, buttons, frame and sheet. */
   .modes{display:flex;gap:10px;margin:-12px 0 22px;}
@@ -257,11 +239,6 @@
         <button class="btn btn--gold" id="download">↓ Save Portrait</button>
         <button class="btn btn--gold" id="sendOrder" type="button" hidden>Send to The Order</button>
       </div>
-      <!-- Account chip (F-12) — shown by accounts.js only when accounts are switched on. -->
-      <button class="acct-chip" id="acctChip" type="button" hidden aria-haspopup="dialog">
-        <span class="acct-av" id="acctAv"><canvas width="96" height="96" hidden></canvas><img alt="" hidden /><span class="ac-letter"></span></span>
-        <span id="acctLabel">Sign in</span>
-      </button>
     </div>
   </header>
   <nav class="modes" aria-label="Sections">
@@ -281,10 +258,6 @@
           <button class="btn btn--gold" id="downloadM">↓ Save</button>
         </div>
         <div class="order-row" id="orderRowM" hidden><button class="btn btn--gold" id="sendOrderM" type="button">Send to The Order</button></div>
-        <div class="acct-row" id="acctRow" hidden>
-          <button class="btn" id="acSetPfp" type="button">◉ Set as PFP</button>
-          <button class="btn" id="acSaveCreation" type="button">☆ Save to Creations</button>
-        </div>
         <div class="install-row" id="installRowM" hidden><button class="btn" id="installM">⤓ Install App</button></div>
       </div>
     </section>
@@ -510,18 +483,7 @@ async function boot(){
   buildControls(); render();
   $('status').textContent=liveText();
   showSend();
-  window.Atelier.ready=true; dispatchEvent(new Event('atelier:ready'));
 }
-// Small bridge for accounts.js (F-12): read the current look as {category: trait file|null} and
-// load a saved look back. Unknown traits (renamed/removed since saving) are skipped and counted.
-window.Atelier={ ready:false,
-  cats:()=>CATS,
-  combo:()=>{ const c={}; CATS.forEach(cat=>{ const o=cat.options[state[cat.name]]; c[cat.name]=o&&o.file?o.file:null; }); return c; },
-  apply:(combo)=>{ let missing=0;
-    CATS.forEach(cat=>{ if(!(cat.name in combo)) return; const v=combo[cat.name];
-      const i=v===null ? cat.options.findIndex(o=>!o.file) : cat.options.findIndex(o=>o.file===v);
-      if(i<0){ missing++; return; } state[cat.name]=i; });
-    lastStep=null; wantShimmer=true; render(); return missing; } };
 const doRandom=()=>{ if(!M) return;
   const r=(qBase===stateKey()&&rollQ.length)?rollQ.shift():rollFrom(snapshot());
   CATS.forEach(c=>state[c.name]=r[c.name]); qBase=stateKey(); lastStep=null; wantShimmer=true; render(); };
@@ -611,7 +573,7 @@ const doSave=async()=>{
 // --- Send to The Order -----------------------------------------------------
 // Handshake hand-back. While framed, The Order posts {type:'nuddies-order-hello', v:1, nonce}; only
 // then does the send button appear. The build goes to that one verified origin (never '*') and holds
-// the picture and trait names only: nothing from the account.
+// the picture and trait names only.
 let orderPeer=null, sending=false;
 const orderOrigin=o=>ORDER_ORIGINS.includes(o) || (location.hostname==='localhost' && /^http:\/\/localhost(:\d+)?$/.test(o));
 function showSend(){ const on=!!(M&&orderPeer); $('sendOrder').hidden=!on; $('orderRowM').hidden=!on; }
@@ -675,7 +637,6 @@ const doInstall=async()=>{ if(!installEvt) return; installEvt.prompt(); await in
 $('install').onclick=doInstall; $('installM').onclick=doInstall;
 addEventListener('appinstalled',()=>{ installEvt=null; showInstall(false); });
 </script>
-<script src="accounts.js" defer></script>
 <script src="lookup.js" defer></script>
 </body>
 </html>
