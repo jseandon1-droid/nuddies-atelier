@@ -2,14 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<!-- Content Security Policy: scripts only from this site (the one inline script block is pinned by its
-     sha256: edit it and the hash must be recomputed), network calls only to this site and the
-     accounts API (the publish job of .github/workflows/accounts-api.yml writes its exact address
-     into connect-src next to api-config.json), no plugins, no framing of forms. Even if something
-     slipped in, it could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yO+xHyz9GgD6jDlq/TPJ/5ERHmLJMdmjacx1c8JpudU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
-<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
 <title>Nuddies · Atelier</title>
 <meta name="description" content="Build your Nuddies · the Nuddies trait generator." />
 <meta name="theme-color" content="#0B0A0F" />
@@ -41,641 +36,63 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
-<style>
-  :root{--void:#0B0A0F;--obsidian:#141119;--obsidian-2:#1C1824;--gold:#C9A34E;--gold-bright:#E7C56A;
-    --garnet:#8B2635;--ivory:#EDE6D6;--mauve:#8A8194;--line:rgba(201,163,78,0.22);}
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;background:var(--void);color:var(--ivory);overflow-x:hidden;max-width:100%;}
-  body{font-family:"Jost",system-ui,sans-serif;min-height:100vh;
-    background:radial-gradient(120% 90% at 50% -10%, rgba(201,163,78,0.08), transparent 55%),
-      radial-gradient(80% 70% at 50% 120%, rgba(139,38,53,0.10), transparent 60%),var(--void);
-    -webkit-font-smoothing:antialiased;}
-  .wrap{max-width:1100px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));}
-  [hidden]{display:none!important;}
-  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;
-    padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:30px;}
-  .brand h1{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.26em;font-size:clamp(24px,4.4vw,40px);
-    margin:0;line-height:1;}
-  /* The padding and matching negative margin give a 44px+ tap area without moving anything. */
-  .brand h1 a{display:inline-block;padding:10px 0;margin:-10px 0;text-decoration:none;
-    background:linear-gradient(180deg,var(--gold-bright),var(--gold)) content-box;
-    -webkit-background-clip:text;background-clip:text;color:transparent;}
-  .sitenav{display:flex;flex-wrap:wrap;gap:4px 24px;}
-  .sitenav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--mauve);
-    text-decoration:none;font-size:11px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:color .25s;}
-  .sitenav a:hover{color:var(--gold-bright);}
-  .brand h1 a:focus-visible,.sitenav a:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
-  .brand p{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(14px,2vw,19px);
-    color:var(--mauve);margin:8px 0 0;letter-spacing:.02em;}
-  .actions{display:flex;gap:12px;flex-wrap:wrap;}
-  button{font-family:"Jost",sans-serif;cursor:pointer;border:none;background:none;color:inherit;}
-  .btn{font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:12px 20px;border:1px solid var(--line);
-    border-radius:2px;color:var(--ivory);background:rgba(201,163,78,0.04);min-height:44px;transition:border-color .25s,background .25s,transform .1s;}
-  .btn:hover{border-color:var(--gold);background:rgba(201,163,78,0.10);}
-  .btn:active{transform:translateY(1px);}
-  .btn--gold{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#231a08;border-color:transparent;font-weight:500;}
-  .btn--gold:hover{background:linear-gradient(180deg,#F1D78A,var(--gold-bright));border-color:transparent;color:#231a08;}
-  .btn:focus-visible,.step:focus-visible,.thumb:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
-  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:38px;align-items:start;}
-  .grid>*{min-width:0;}
-  .stage-wrap{position:sticky;top:14px;}
-  .stage-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
-  .stage-actions .btn{flex:1;text-align:center;}
-  .btn--undo{border-color:var(--gold-bright);color:var(--gold-bright);}
-  @media(max-width:860px){
-    .grid{grid-template-columns:1fr;gap:14px;}
-    .wrap{padding:calc(18px + env(safe-area-inset-top)) 14px calc(56px + env(safe-area-inset-bottom));}
-    header{margin-bottom:16px;padding-bottom:14px;}
-    .actions{display:none;}
-    .stage-wrap{top:0;z-index:30;padding:6px 0 12px;margin:0 -14px;padding-left:14px;padding-right:14px;
-      background:linear-gradient(180deg,var(--void) 0%,var(--void) 82%,rgba(11,10,15,0));}
-    .frame{max-width:min(52vh,320px);margin:0 auto;padding:8px;}
-    .stage-actions{margin-top:10px;max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}
-    .stage-actions{gap:8px;}
-    .stage-actions .btn{padding:10px 6px;font-size:11px;white-space:nowrap;}
-  }
-  @media(min-width:861px){.stage-actions{display:none;}}
-  .frame{position:relative;border:1px solid var(--line);border-radius:3px;
-    background:radial-gradient(80% 80% at 50% 40%, var(--obsidian-2), var(--void) 90%);padding:14px;}
-  .frame::before,.frame::after{content:"";position:absolute;width:22px;height:22px;border:1px solid var(--gold);opacity:.55;}
-  .frame::before{top:8px;left:8px;border-right:none;border-bottom:none;}
-  .frame::after{bottom:8px;right:8px;border-left:none;border-top:none;}
-  canvas{display:block;width:100%;height:auto;border-radius:2px;background:transparent;}
-  #shimmer{position:absolute;inset:14px;pointer-events:none;border-radius:2px;opacity:0;
-    background:linear-gradient(105deg,transparent 40%,rgba(231,197,106,.5) 50%,transparent 60%);
-    background-size:250% 100%;background-position:120% 0;mix-blend-mode:screen;}
-  .panel{border:1px solid var(--line);border-radius:3px;background:var(--obsidian);overflow:hidden;margin-bottom:14px;}
-  .cat{display:flex;align-items:center;gap:12px;padding:14px 18px;}
-  .cat .meta{cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;}
-  .cat.empty .meta{cursor:default;}
-  .caret{width:16px;flex:none;color:var(--gold);font-size:11px;transition:transform .22s ease;transform:rotate(-90deg);opacity:.75;}
-  .panel.open .caret{transform:rotate(0deg);}
-  .panel.open .cat{border-bottom:1px solid rgba(201,163,78,.08);}
-  .thumbs{display:none;}
-  .panel.open .thumbs{display:grid;}
-  .cat .meta{flex:1;min-width:0;}
-  .cat .meta > div{flex:1;min-width:0;}
-  .stepper{flex:none;}
-  .cat .lbl{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--mauve);}
-  .cat .val{font-family:"Cormorant Garamond",serif;font-size:20px;color:var(--ivory);margin-top:2px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .cat .val .count{font-family:"Jost";font-size:11px;letter-spacing:.14em;color:var(--gold);margin-left:8px;}
-  .cat.empty .val{color:var(--mauve);font-style:italic;font-size:15px;}
-  .stepper{display:flex;gap:6px;}
-  .step{width:44px;height:44px;border:1px solid var(--line);border-radius:2px;display:grid;place-items:center;
-    color:var(--ivory);font-size:16px;background:rgba(201,163,78,.04);transition:border-color .2s,background .2s;}
-  .step:hover{border-color:var(--gold);background:rgba(201,163,78,.1);}
-  .step[disabled]{opacity:.3;cursor:default;}
-  .thumbs{grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:8px;padding:14px 18px 16px;
-    max-height:46vh;overflow-y:auto;align-content:start;align-items:start;}
-  .thumb{border:1px solid var(--line);border-radius:3px;overflow:hidden;aspect-ratio:1;background:var(--void);
-    padding:0;transition:border-color .2s;position:relative;}
-  .thumb img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;}
-  .thumb.bgthumb img{object-fit:cover;}
-  .thumb:hover{border-color:var(--gold);}
-  .thumb[aria-pressed="true"]{border-color:var(--gold-bright);box-shadow:0 0 0 1px var(--gold-bright) inset;}
-  .thumb.none{display:grid;place-items:center;color:var(--mauve);font-size:9px;letter-spacing:.1em;}
-  .frame.loading::after{animation:pulse 1.1s ease-in-out infinite;}
-  @keyframes pulse{50%{opacity:.15;}}
-  .order-row{margin-top:10px;}
-  @media(max-width:860px){.order-row{max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}}
-  .order-row .btn{width:100%;}
-  @media(min-width:861px){.order-row{display:none!important;}}
-  .install-row{margin-top:10px;}
-  @media(max-width:860px){.install-row{max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}}
-  .install-row .btn{width:100%;}
-  @media(min-width:861px){.install-row{display:none!important;}}
-  .sheet{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
-    background:rgba(5,4,8,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px;}
-  .sheet-card{width:min(440px,100%);max-height:100%;overflow:auto;background:var(--obsidian);border:1px solid var(--line);
-    border-radius:4px;padding:18px;text-align:center;}
-  .sheet-card img{display:block;width:100%;height:auto;border-radius:2px;background:var(--void);
-    -webkit-touch-callout:default;user-select:auto;}
-  .sheet-hint{font-family:"Cormorant Garamond",serif;font-size:18px;color:var(--ivory);margin:14px 0 4px;}
-  .sheet-meta{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 14px;}
-  .sheet-actions{display:flex;flex-direction:column;gap:10px;}
-  .sheet-actions .btn{display:block;text-decoration:none;text-align:center;}
-  /* Accounts (F-12): header chip + stage buttons. The account sheet styles live in accounts.js. */
-  .hright{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;}
-  /* Desktop: the buttons always have their own header row, so the account chip and Install button
-     arriving after load cannot make the header grow and push the page down. */
-  @media(min-width:861px){.hright{flex:1 0 100%;min-height:44px;justify-content:flex-start;}}
-  .acct-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:220px;padding:4px 14px 4px 4px;border:1px solid var(--line);
-    border-radius:999px;background:var(--obsidian);color:var(--ivory);font-size:13px;letter-spacing:.06em;transition:border-color .25s;}
-  .acct-chip:hover{border-color:var(--gold);}
-  .acct-chip:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
-  .acct-av{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--gold);display:grid;place-items:center;
-    background:var(--void);color:var(--gold);}
-  .acct-chip.signed-in .acct-av{border:1.5px solid var(--gold-bright);}
-  .acct-av canvas,.acct-av img{width:100%;height:100%;object-fit:cover;display:block;}
-  .acct-av .ac-letter{font-family:"Cinzel",serif;font-size:15px;text-transform:uppercase;line-height:1;display:grid;place-items:center;}
-  #acctLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  /* Narrow desktop: keeps all five buttons and the chip on that one row. */
-  @media(min-width:861px) and (max-width:900px){
-    .hright,.actions{gap:8px;} .actions .btn{padding-left:14px;padding-right:14px;}
-    .hright .acct-chip{max-width:150px;}
-  }
-  .acct-row{display:flex;gap:10px;margin-top:10px;}
-  .acct-row .btn{flex:1;text-align:center;}
-  @media(max-width:860px){
-    header{align-items:center;column-gap:12px;row-gap:8px;}
-    .brand{flex:1 1 0;min-width:0;}
-    .sitenav{order:1;flex:1 0 100%;}
-    .acct-row{max-width:min(52vh,320px);margin-left:auto;margin-right:auto;}
-    .acct-row .btn{padding:10px 8px;font-size:11px;letter-spacing:.12em;}
-  }
-  @media(max-width:420px){ .acct-chip.signed-in{padding-right:4px;} .acct-chip.signed-in #acctLabel{display:none;} }
-  .foot{color:var(--mauve);font-size:12px;line-height:1.6;margin-top:8px;letter-spacing:.02em;}
-  /* Collection lookup (F-13) — built from the Atelier's own panels, buttons, frame and sheet. */
-  .modes{display:flex;gap:10px;margin:-12px 0 22px;}
-  .modes .btn{flex:0 1 190px;text-align:center;}
-  .btn[aria-pressed="true"]{border-color:var(--gold-bright);color:var(--gold-bright);background:rgba(201,163,78,0.10);}
-  body.nu-collection .actions{display:none;}
-  .nu-row{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:text;}
-  .nu-field{flex:1;min-width:0;display:flex;align-items:center;gap:10px;}
-  .nu-field>div{flex:1;min-width:0;}
-  .nu-ico{width:18px;flex:none;color:var(--gold);font-size:19px;line-height:1;}
-  .nu-row .lbl{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--mauve);}
-  .nu-q{display:block;width:100%;border:0;outline:0;background:none;padding:0;position:relative;height:44px;margin:-7px 0 -9px;color:var(--ivory);
-    font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.3;border-radius:0;-webkit-appearance:none;appearance:none;}
-  .nu-q::placeholder{color:var(--mauve);font-style:italic;opacity:1;}
-  .nu-q::-webkit-search-cancel-button{display:none;}
-  .nu-find:focus-within{border-color:var(--gold);}
-  .nu-tabs{display:flex;gap:10px;margin-bottom:6px;}
-  .nu-tabs .btn{flex:1;text-align:center;padding:12px 6px;white-space:nowrap;}
-  #nuCount{margin:10px 2px 14px;min-height:19px;}
-  .nu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;}
-  .nu-card{display:block;width:100%;margin:0;padding:0;text-align:left;color:inherit;transition:border-color .2s;}
-  .nu-card:hover{border-color:var(--gold);}
-  .nu-card:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
-  .nu-card img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--void);}
-  .nu-cap{display:block;padding:11px 14px 13px;border-top:1px solid rgba(201,163,78,.08);}
-  .nu-cap .lbl{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);min-height:13px;}
-  .nu-cap .val{display:block;font-family:"Cormorant Garamond",serif;font-size:19px;line-height:1.2;color:var(--ivory);margin-top:3px;overflow-wrap:anywhere;}
-  .nu-empty{border:1px solid var(--line);border-radius:3px;background:var(--obsidian);padding:30px 18px;text-align:center;
-    font-family:"Cormorant Garamond",serif;font-style:italic;font-size:18px;color:var(--mauve);}
-  #nuMore{display:block;margin:22px auto 0;}
-  .nu-detail{width:min(470px,100%);}
-  .nu-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
-  .nu-bar .lbl{font-size:10px;letter-spacing:.24em;color:var(--mauve);font-variant-numeric:tabular-nums;}
-  .nu-detail .frame{padding:10px;}
-  .nu-detail .frame img{aspect-ratio:1;object-fit:cover;}
-  .nu-detail .sheet-hint{font-size:26px;line-height:1.15;margin:16px 0 2px;overflow-wrap:anywhere;}
-  .nu-given{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:17px;color:var(--mauve);margin:0 0 6px;}
-  .nu-detail .sheet-meta{margin:6px 0 14px;}
-  .nu-traits{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;text-align:left;}
-  .nu-t{border:1px solid var(--line);border-radius:3px;background:rgba(201,163,78,.04);padding:9px 12px;min-width:0;}
-  .nu-t .lbl{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mauve);}
-  .nu-t .val{font-family:"Cormorant Garamond",serif;font-size:17px;line-height:1.2;color:var(--ivory);margin-top:2px;overflow-wrap:anywhere;}
-  @media(max-width:860px){
-    .modes{margin:-4px 0 14px;gap:8px;}
-    .modes .btn{flex:1;padding:11px 6px;font-size:11px;}
-    .nu-tabs{gap:8px;} .nu-tabs .btn{font-size:10.5px;letter-spacing:.12em;padding:11px 4px;}
-    .nu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-    .nu-cap{padding:9px 11px 11px;} .nu-cap .val{font-size:17px;}
-  }
-  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
-</style>
+<link rel="stylesheet" href="room.css?v=88d0e82c37" />
+<link rel="stylesheet" href="header.css?v=3529e1ea22" />
+<link rel="stylesheet" href="collection.css?v=d70be09bad" />
+<script src="install.js?v=87207775a9" defer></script>
+<script src="lookup.js?v=09b235b892" defer></script>
+<script src="room.js?v=2070c440b6" defer></script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <h1><a id="brandHome" href="https://nuddiesnwo.xyz/" aria-label="Nuddies home">NUDDIES</a></h1>
-      <p>Atelier of the Nu World Order · build your Nuddies</p>
-    </div>
-    <!-- Site menu. Shown only when the Atelier is not framed. -->
-    <nav class="sitenav" id="siteNav" aria-label="Nuddies site" hidden>
+<header class="top">
+    <h1><a id="brandHome" href="https://nuddiesnwo.xyz/" aria-label="Nuddies home">NUDDIES</a></h1>
+    <p class="sub">Build your Nuddies</p>
+    <nav id="siteNav" aria-label="Nuddies site" hidden>
       <a href="https://nuddiesnwo.xyz/">Home</a>
       <a href="https://nuddiesnwo.xyz/the-order/">The Order</a>
+      <span class="vsw" role="group" aria-label="Variant"><a href="./" aria-current="page" aria-label="Variant A">A</a><a href="b/" aria-label="Variant B">B</a><a href="c/" aria-label="Variant C">C</a></span>
     </nav>
-    <div class="hright">
-      <div class="actions">
-        <button class="btn" id="install" hidden>⤓ Install App</button>
-        <button class="btn" id="resetAll" type="button" aria-label="Reset to a blank Nuddies">↺ Reset</button>
-        <button class="btn" id="randomAll">⟳ Summon at Random</button>
-        <button class="btn btn--gold" id="download">↓ Save Portrait</button>
-        <button class="btn btn--gold" id="sendOrder" type="button" hidden>Send to The Order</button>
-      </div>
-      <!-- Account chip (F-12) — shown by accounts.js only when accounts are switched on. -->
-      <button class="acct-chip" id="acctChip" type="button" hidden aria-haspopup="dialog">
-        <span class="acct-av" id="acctAv"><canvas width="96" height="96" hidden></canvas><img alt="" hidden /><span class="ac-letter"></span></span>
-        <span id="acctLabel">Sign in</span>
-      </button>
-    </div>
+    <button class="hbtn" id="navCol" type="button" aria-pressed="false">Collection</button>
+    <button class="hbtn" id="installApp" type="button" hidden>Install App</button>
   </header>
-  <nav class="modes" aria-label="Sections">
-    <button class="btn" id="modeAtelier" type="button" aria-pressed="true">Atelier</button>
-    <button class="btn" id="modeCollection" type="button" aria-pressed="false">Collection</button>
-  </nav>
-  <div class="grid" id="atelierView">
-    <section>
-      <div class="stage-wrap">
-        <div class="frame">
-          <canvas id="stage" width="1000" height="1000" aria-label="Your Nuddies"></canvas>
-          <div id="shimmer"></div>
+<main class="room">
+  <section class="stage" aria-label="Stage">
+    <div class="spot">
+      <div class="plinth">
+        <div class="frame" id="frame">
+          <canvas id="stage" width="1000" height="1000" role="img" aria-label="Your Nuddies"></canvas>
+          <p class="badge" id="badge" hidden></p>
         </div>
-        <div class="stage-actions">
-          <button class="btn" id="resetAllM" type="button" aria-label="Reset to a blank Nuddies">↺ Reset</button>
-          <button class="btn" id="randomAllM">⟳ Random</button>
-          <button class="btn btn--gold" id="downloadM">↓ Save</button>
-        </div>
-        <div class="order-row" id="orderRowM" hidden><button class="btn btn--gold" id="sendOrderM" type="button">Send to The Order</button></div>
-        <div class="acct-row" id="acctRow" hidden>
-          <button class="btn" id="acSetPfp" type="button">◉ Set as PFP</button>
-          <button class="btn" id="acSaveCreation" type="button">☆ Save to Creations</button>
-        </div>
-        <div class="install-row" id="installRowM" hidden><button class="btn" id="installM">⤓ Install App</button></div>
+        <div class="pedestal" aria-hidden="true"></div>
       </div>
-    </section>
-    <aside>
-      <div id="controls"></div>
-      <p class="foot" id="status">Loading traits…</p>
-    </aside>
-  </div>
-  <!-- Collection lookup (F-13): every Nuddie on-chain, by number or name. Logic in lookup.js. -->
-  <section id="collectionView" hidden>
-    <div class="panel nu-find">
-      <label class="nu-row">
-        <div class="nu-field"><span class="nu-ico" aria-hidden="true">⌕</span><div>
-          <div class="lbl">Find a Nuddies</div>
-          <input class="nu-q" id="nuQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Number or name" />
-        </div></div>
-        <button class="step" id="nuClear" type="button" aria-label="Clear search" hidden>×</button>
-      </label>
     </div>
-    <div class="nu-tabs" role="group" aria-label="Show">
-      <button class="btn" id="nuTabAll" type="button" aria-pressed="true">All</button>
-      <button class="btn" id="nuTabCore" type="button" aria-pressed="false">Nuddies</button>
-      <button class="btn" id="nuTabOne" type="button" aria-pressed="false">1:1s</button>
+    <div class="tools">
+      <button class="icon" id="undo" type="button" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+      <button class="btn surprise" id="surprise" type="button">Surprise me</button>
+      <button class="icon" id="redo" type="button" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
     </div>
-    <p class="foot" id="nuCount" aria-live="polite"></p>
-    <div class="nu-grid" id="nuGrid"></div>
-    <div class="nu-empty" id="nuEmpty" hidden>No Nuddies answers to that. Try another name, or a number from 1 to 2,222.</div>
-    <button class="btn" id="nuMore" type="button" hidden>Show more</button>
   </section>
-</div>
-<div class="sheet" id="nuSheet" hidden role="dialog" aria-modal="true" aria-labelledby="nuName">
-  <div class="sheet-card nu-detail">
-    <div class="nu-bar">
-      <button class="step" id="nuPrev" type="button" aria-label="Previous">‹</button>
-      <span class="lbl" id="nuPos"></span>
-      <span class="stepper"><button class="step" id="nuNext" type="button" aria-label="Next">›</button><button class="step" id="nuClose" type="button" aria-label="Close">×</button></span>
+  <section class="wardrobe" aria-label="Wardrobe">
+    <div class="summary" id="summary" role="group" aria-label="Current picks"></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Categories"></div>
+    <div class="racks" id="racks"><p class="note" id="loading">Opening the wardrobe…</p></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="finish">
+      <button class="btn quiet" id="reset" type="button">Start over</button>
+      <button class="btn gold" id="download" type="button">Download</button>
+      <button class="btn gold" id="send" type="button" hidden>Send to The Order</button>
     </div>
-    <div class="frame"><img id="nuArt" alt="" width="960" height="960" /></div>
-    <p class="sheet-hint" id="nuName"></p>
-    <p class="nu-given" id="nuGiven" hidden></p>
-    <p class="sheet-meta" id="nuMeta"></p>
-    <div class="nu-traits" id="nuTraits"></div>
-    <div class="sheet-actions">
-      <a class="btn btn--gold" id="nuLink" target="_blank" rel="noopener">View on Magic Eden</a>
-      <button class="btn" id="nuClose2" type="button">Close</button>
-    </div>
-  </div>
-</div>
+  </section>
+</main>
 <div class="sheet" id="saveSheet" hidden role="dialog" aria-modal="true" aria-label="Save your Nuddies">
-  <div class="sheet-card">
-    <img id="saveImg" alt="Your Nuddies, ready to save" />
-    <p class="sheet-hint" id="saveHint">Your Nuddies is ready</p>
-    <p class="sheet-meta">1000 × 1000 PNG · lossless · full quality</p>
-    <div class="sheet-actions">
-      <button class="btn btn--gold" id="saveShare" hidden>Save to Photos / Share</button>
-      <a class="btn btn--gold" id="saveLink" download="nuddies.png">↓ Download PNG</a>
-      <button class="btn" id="saveClose">Close</button>
-    </div>
+  <div class="card">
+    <img id="saveImg" alt="Your Nuddies, ready to save" width="1000" height="1000" />
+    <p class="hint" id="saveHint">Your Nuddies is ready</p>
+    <p class="meta">1000 × 1000 PNG · lossless · full quality</p>
+    <button class="btn gold" id="saveShare" type="button" hidden>Save to Photos / Share</button>
+    <a class="btn gold" id="saveLink" download="nuddies.png">Download PNG</a>
+    <button class="btn" id="saveClose" type="button">Close</button>
   </div>
 </div>
-<script>
-/* Nuddies Atelier — the live generator. Manifest-driven: reads traits/manifest.json at runtime;
-   category order = layer order (back→front). Add PNGs under traits/<Category>/, list them in the
-   manifest and run tools/rebuild_thumbs.py — the UI extends automatically.
-   Loading is on demand: only the layers on the canvas (and thumbnails of a picker you open) are
-   fetched, so the page is usable in seconds on a phone. Canvas + saves always use the full
-   1000×1000 PNGs, drawn 1:1. Serve it (https or localhost); file:// blocks canvas export. */
-let M=null, CATS=[], SZ=1000;
-const canvas=document.getElementById('stage'), ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-const state={}; const imgs=new Map();
-const $=id=>document.getElementById(id);
-// Framed (The Order's quest iframe has no top navigation): no links out, the brand is plain text.
-if(window.parent===window) $('siteNav').hidden=false;
-else { $('brandHome').removeAttribute('href'); $('brandHome').removeAttribute('aria-label'); }
-let _raf=false; function scheduleRender(){ if(_raf)return; _raf=true; requestAnimationFrame(()=>{ _raf=false; render(); }); }
-// Layers load as lossless WebP (pixel-identical to the PNG masters, ~40% smaller). Each image is
-// decoded off the main thread before it is ever drawn, so compositing never stutters. If a
-// browser can't decode WebP, that layer silently falls back to its PNG.
-// Memory cap: every decoded 1000×1000 layer holds ~4 MB of RAM, and phones (iPhone Safari above
-// all) stutter or reload the page once dozens pile up. Only the most recent MAX_IMGS layers are
-// kept decoded; older ones are released and come back instantly from the offline cache if needed.
-const MAX_IMGS=56;
-function getImg(src, png){ let im=imgs.get(src);
-  if(im){ imgs.delete(src); imgs.set(src,im); return im; }       // mark as recently used
-  im=new Image(); im.decoding='async';
-  im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{ im._ok=true; scheduleRender(); }); };
-  im.onerror=()=>{ if(png&&im.src.indexOf(png)<0){ im.src=png; return; } im._bad=true; scheduleRender(); };
-  im.src=src; imgs.set(src,im); trimImgs(); return im; }
-function trimImgs(){
-  if(imgs.size<=MAX_IMGS) return;
-  const keep=new Set(); const mark=st=>CATS.forEach(c=>{ const o=c.options[st[c.name]]; if(o&&o.src) keep.add(o.src); });
-  mark(state); if(drawn) mark(drawn); rollQ.forEach(mark);
-  for(const [k,im] of imgs){ if(imgs.size<=MAX_IMGS) break; if(!keep.has(k)){ imgs.delete(k); im.onload=im.onerror=null; im.src=''; } }
-}
-function layer(o){ return getImg(o.src, o.png); }
-function backdrop(){ const g=ctx.createRadialGradient(SZ/2,SZ*0.42,0,SZ/2,SZ*0.42,SZ*0.75);
-  g.addColorStop(0,'#1C1824'); g.addColorStop(1,'#0B0A0F'); ctx.fillStyle=g; ctx.fillRect(0,0,SZ,SZ); }
-function bgActive(){ const b=CATS.find(c=>c.name==='Background'); return b && b.options[state['Background']] && b.options[state['Background']].src; }
-function selected(){ return CATS.map(c=>c.options[state[c.name]]).filter(o=>o&&o.src); }
-// The canvas only ever shows a complete Nuddie: while a new layer downloads, the previous
-// portrait stays up (with a soft pulse) and the whole new look swaps in at once — no pop-in.
-function stateKey(){ return CATS.map(c=>state[c.name]).join(','); }
-// The picture, the trait names and the shimmer always change together, in one frame, once every
-// layer of the new look is decoded — so what you read always matches what you see.
-let drawn=null, wantShimmer=false;
-function snapshot(){ const s={}; CATS.forEach(c=>s[c.name]=state[c.name]); return s; }
-function render(){
-  const ims=selected().map(layer), pending=ims.filter(im=>!im._ok&&!im._bad).length;
-  document.querySelector('.frame').classList.toggle('loading', pending>0);
-  if(!pending){
-    ctx.clearRect(0,0,SZ,SZ);
-    if(!bgActive()) backdrop();
-    ims.forEach(im=>{ if(im._ok) ctx.drawImage(im,0,0,SZ,SZ); });
-    drawn=snapshot(); updateRows();
-    if(undoSnap&&!isClean()){ undoSnap=null; clearTimeout(undoT); setResetLabel(false); }
-    if(wantShimmer){ wantShimmer=false; shimmer(); }
-  } else if(!drawn) updateRows();
-  planNext();
-}
-function updateRows(){
-  document.querySelectorAll('.cat').forEach(row=>{
-    const c=CATS.find(x=>x.name===row.dataset.cat); const o=c.options[state[c.name]];
-    row.querySelector('.name').textContent=o.name; row.querySelector('.name').title=o.name;
-    row.querySelector('.count').textContent=(state[c.name]+1)+' / '+c.options.length;
-    row.parentElement.querySelectorAll('.thumb').forEach((t,i)=>t.setAttribute('aria-pressed', i===state[c.name]));
-  });
-}
-function shimmer(){ const s=$('shimmer'); if(!s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  s.animate([{opacity:0},{opacity:1,offset:.5},{opacity:0}],{duration:700,easing:'ease-out'}); }
-// --- randomness ---------------------------------------------------------
-// crypto-backed uniform [0,1): Math.random in some in-app webviews is a weak PRNG
-// that visibly repeats across rolls. Falls back cleanly where crypto is absent.
-function rnd(){ try{ const a=new Uint32Array(1); (self.crypto||self.msCrypto).getRandomValues(a); return a[0]/4294967296; }catch(e){ return Math.random(); } }
-function wOf(o){ return (o && o.weight!=null) ? o.weight : 100; }
-function draw(c){ const t=c.options.reduce((s,o)=>s+wOf(o),0); let r=rnd()*t;
-  for(let i=0;i<c.options.length;i++){ r-=wOf(c.options[i]); if(r<=0) return i; } return c.options.length-1; }
-function pick(c){
-  // Guarantee a visible change: draw uniformly from everything EXCEPT what is already
-  // showing. Only valid where all options are equally likely — excluding an option in a
-  // weighted category (Special) would wreck its intended rarity, so that path is untouched.
-  const w=c.options.map(wOf), flat=w.every(x=>x===w[0]), cur=state[c.name], n=c.options.length;
-  if(flat && n>2 && Number.isInteger(cur) && cur>=0 && cur<n){
-    let j=Math.floor(rnd()*(n-1)); if(j>=cur) j++; return j;
-  }
-  return draw(c);
-}
-// Smoothness without downloading the library: the NEXT random roll is chosen ahead of time and
-// its layers are fetched while you look at the current one, so Random swaps instantly. The
-// roll is drawn with the same pick() rules (weights, no-repeat) against the current state and
-// re-drawn whenever the state changes, so odds are exactly as before. Stepping a category also
-// warms the next two options in that direction.
-// Up to 3 future rolls are queued as a chain (each drawn from the one before it with the same
-// pick() rules, so weights and no-repeat are exactly as if you rolled live) and downloaded one
-// roll at a time, nearest first, so even rapid tapping stays on art that is already on the device.
-let rollQ=[], qBase=null, lastStep=null;
-const QUEUE=3;
-function rollFrom(base){ const saved=snapshot(); Object.assign(state,base);
-  const r={}; CATS.forEach(c=>{ r[c.name]=pick(c); }); Object.assign(state,saved); return r; }
-function rollReady(r){ return CATS.every(c=>{ const o=c.options[r[c.name]]; if(!(o&&o.src)) return true; const im=imgs.get(o.src); return im&&(im._ok||im._bad); }); }
-function planNext(){
-  const key=stateKey();
-  if(qBase!==key){ rollQ=[]; qBase=key; }
-  let prev=rollQ.length?rollQ[rollQ.length-1]:snapshot();
-  while(rollQ.length<QUEUE){ prev=rollFrom(prev); rollQ.push(prev); }
-  clearTimeout(planNext._t);
-  planNext._t=setTimeout(()=>{
-    if(document.querySelector('.frame').classList.contains('loading')) return;   // current look first
-    const r=rollQ.find(x=>!rollReady(x));       // nearest roll that still needs downloading
-    if(r) CATS.forEach(c=>{ const o=c.options[r[c.name]]; if(o&&o.src) layer(o); });
-    if(lastStep){ const c=CATS.find(x=>x.name===lastStep.cat), n=c.options.length;
-      for(let k=1;k<=2;k++){ const o=c.options[(state[c.name]+k*lastStep.d+n*4)%n]; if(o&&o.src) layer(o); } }
-  }, 60);
-}
-function buildControls(){
-  const box=$('controls');
-  CATS.forEach(c=>{
-    const real=c.options.some(o=>o.src);
-    const panel=document.createElement('div'); panel.className='panel';
-    const row=document.createElement('div'); row.className='cat'+(real?'':' empty'); row.dataset.cat=c.name;
-    row.innerHTML='<div class="meta"><span class="caret">▼</span><div><div class="lbl"></div>'+
-      '<div class="val"><span class="name">·</span><span class="count"></span></div></div></div>'+
-      '<div class="stepper"><button class="step" data-d="-1" '+(real?'':'disabled')+'>‹</button>'+
-      '<button class="step" data-d="1" '+(real?'':'disabled')+'>›</button></div>';
-    row.querySelector('.lbl').textContent=c.name;
-    row.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-label',(b.dataset.d<0?'Previous ':'Next ')+c.name));
-    panel.appendChild(row);
-    if(real){
-      row.querySelectorAll('.step').forEach(b=>b.onclick=()=>{ const n=c.options.length; state[c.name]=(state[c.name]+(+b.dataset.d)+n)%n; lastStep={cat:c.name,d:+b.dataset.d}; render(); });
-      let built=false;
-      function buildThumbs(){ if(built)return; built=true;
-        const tb=document.createElement('div'); tb.className='thumbs';
-        c.options.forEach((o,i)=>{
-          const b=document.createElement('button'); b.className='thumb'+(c.name==='Background'?' bgthumb':'')+(o.src?'':' none');
-          b.setAttribute('aria-label',o.name); b.title=o.name; b.setAttribute('aria-pressed', i===state[c.name]);
-          if(o.src){ const im=document.createElement('img'); im.loading='lazy'; im.decoding='async'; im.src=o.thumb; im.alt=o.name;
-            im.onerror=()=>{ im.onerror=null; im.src=o.src; }; b.appendChild(im); } else { b.textContent='NONE'; }
-          b.onpointerdown=()=>{ if(o.src) layer(o); };   // start the download on touch, before the tap completes
-          b.onclick=()=>{ state[c.name]=i; lastStep=null; render(); };
-          tb.appendChild(b);
-        });
-        panel.appendChild(tb);
-      }
-      row.querySelector('.meta').onclick=()=>{
-        const wasOpen=panel.classList.contains('open');
-        box.querySelectorAll('.panel.open').forEach(p=>p.classList.remove('open'));
-        if(!wasOpen){ buildThumbs(); panel.classList.add('open'); render(); panel.scrollIntoView({block:'nearest',behavior:'smooth'}); }
-      };
-    }
-    box.appendChild(panel);
-  });
-}
-function liveText(){ return 'Live: '+CATS.filter(c=>c.options.some(o=>o.src)).map(c=>c.name+' \u00B7'+c.options.filter(o=>o.src).length).join('   '); }
-async function boot(){
-  try{ M = await (await fetch('traits/manifest.json',{cache:'no-cache'})).json(); }
-  catch(e){ $('status').textContent='Could not load traits/manifest.json: serve this folder (https or localhost) instead of opening the file.'; return; }
-  SZ = M.canvas||1000; canvas.width=SZ; canvas.height=SZ;
-  CATS = M.categories.map(cat=>({ name:cat.name, options:cat.options.map(o=>({ name:o.name, weight:o.weight, file:o.file||null,
-    src: o.file ? 'layers/'+cat.name+'/'+o.file.replace(/\.png$/i,'.webp') : null,
-    png: o.file ? 'traits/'+cat.name+'/'+o.file : null,
-    thumb: o.file ? 'thumbs/'+cat.name+'/'+o.file.replace(/\.png$/i,'.webp') : null })) }));
-  CATS.forEach(c=>{ state[c.name]=0; });
-  buildControls(); render();
-  $('status').textContent=liveText();
-  showSend();
-  window.Atelier.ready=true; dispatchEvent(new Event('atelier:ready'));
-}
-// Small bridge for accounts.js (F-12): read the current look as {category: trait file|null} and
-// load a saved look back. Unknown traits (renamed/removed since saving) are skipped and counted.
-window.Atelier={ ready:false,
-  cats:()=>CATS,
-  combo:()=>{ const c={}; CATS.forEach(cat=>{ const o=cat.options[state[cat.name]]; c[cat.name]=o&&o.file?o.file:null; }); return c; },
-  apply:(combo)=>{ let missing=0;
-    CATS.forEach(cat=>{ if(!(cat.name in combo)) return; const v=combo[cat.name];
-      const i=v===null ? cat.options.findIndex(o=>!o.file) : cat.options.findIndex(o=>o.file===v);
-      if(i<0){ missing++; return; } state[cat.name]=i; });
-    lastStep=null; wantShimmer=true; render(); return missing; } };
-const doRandom=()=>{ if(!M) return;
-  const r=(qBase===stateKey()&&rollQ.length)?rollQ.shift():rollFrom(snapshot());
-  CATS.forEach(c=>state[c.name]=r[c.name]); qBase=stateKey(); lastStep=null; wantShimmer=true; render(); };
-// --- Save -------------------------------------------------------------------
-// Always the highest quality the site holds: the full 1000×1000 composite exported as a
-// lossless PNG, every layer drawn 1:1 from art that is pixel-identical to the masters.
-// Delivery adapts to the device, because "download" means different things everywhere:
-//  · Desktop browsers → direct download of the PNG file.
-//  · Phones/tablets with a share sheet (iPhone Safari, Android Chrome, installed app) →
-//    share sheet straight away ("Save Image" puts it in Photos).
-//  · Anything that blocks those (in-app browsers like X/Instagram, older phones, a share that
-//    fails) → a save sheet showing the PNG with a real Download button and press-and-hold save.
-// The PNG is built synchronously inside the tap, so iOS keeps the tap's permission for share().
-const inApp=/Twitter|FBAN|FBAV|Instagram|Line\/|Telegram|; wv\)/i.test(navigator.userAgent);
-const touch=matchMedia('(pointer: coarse)').matches;
-let saveURL=null;
-function stamp(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
-  return 'nuddies-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.png'; }
-function composite(sel){ ctx.clearRect(0,0,SZ,SZ); if(!bgActive()) backdrop(); sel.forEach(im=>ctx.drawImage(im,0,0,SZ,SZ)); }
-function exportPNG(sel){
-  composite(sel);
-  const url=canvas.toDataURL('image/png');             // lossless PNG at full canvas size
-  const bin=atob(url.split(',')[1]), u8=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
-  const name=stamp();
-  return { name, blob:new Blob([u8],{type:'image/png'}), file:(typeof File==='function')?new File([u8],name,{type:'image/png'}):null };
-}
-function canShareFile(f){ try{ return !!(f && navigator.canShare && navigator.canShare({files:[f]})); }catch(e){ return false; } }
-function openSheet(out, msg){
-  if(saveURL) URL.revokeObjectURL(saveURL);
-  saveURL=URL.createObjectURL(out.blob);
-  $('saveImg').src=saveURL;
-  const link=$('saveLink'); link.href=saveURL; link.download=out.name;
-  const sh=$('saveShare'); sh.hidden=!canShareFile(out.file);
-  sh.onclick=async()=>{ try{ await navigator.share({files:[out.file],title:'Nuddies'}); }catch(e){} };
-  $('saveHint').textContent=msg||(touch?'Press and hold the image to save it, or use a button below':'Your Nuddies is ready');
-  $('saveSheet').hidden=false;
-}
-$('saveClose').onclick=()=>{ $('saveSheet').hidden=true; };
-$('saveSheet').addEventListener('click',e=>{ if(e.target.id==='saveSheet') $('saveSheet').hidden=true; });
-addEventListener('keydown',e=>{ if(e.key==='Escape') $('saveSheet').hidden=true; });
-// Inside The Order (opened there with ?embed=order): Save hands the finished goddess back to
-// The Order, where she becomes the new account's picture, instead of downloading a file.
-// Only The Order's own addresses can receive her.
-const ORDER_ORIGINS=['https://nuddiesnwo.xyz','https://www.nuddiesnwo.xyz'];
-const EMBED_ORDER=(()=>{ try{ return window.parent!==window && new URLSearchParams(location.search).get('embed')==='order'; }catch(e){ return false; } })();
-function sendToOrder(){
-  let img=canvas.toDataURL('image/webp',0.92);
-  if(!/^data:image\/webp/.test(img)) img=canvas.toDataURL('image/jpeg',0.92);
-  ORDER_ORIGINS.forEach(o=>{ try{ parent.postMessage({nu:'atelier-goddess',img},o); }catch(e){} });
-  $('status').textContent='She is yours. Sent to The Order.';
-}
-// Waits for every selected layer. Returns null (after saying why) if any of them failed to load.
-async function loadSelected(verb){
-  // Every selected layer must be fully decoded first; a layer that failed to load aborts the
-  // save rather than exporting a Nuddie with a trait missing.
-  const sel=selected().map(layer);
-  const waited=sel.some(im=>!im._ok&&!im._bad);
-  if(waited){
-    $('status').textContent='Preparing your full-quality PNG…';
-    const t0=Date.now(); while(sel.some(im=>!im._ok&&!im._bad) && Date.now()-t0<30000) await new Promise(r=>setTimeout(r,60));
-    await Promise.all(sel.map(im=> im.decode?im.decode().catch(()=>{}):Promise.resolve()));
-    $('status').textContent=liveText();
-  }
-  const missing=sel.filter(im=>!im._ok||!im.naturalWidth).length;
-  if(missing){ alert('Not '+verb+': '+missing+' trait layer(s) failed to load. Check your connection and try again.'); return null; }
-  return { sel, waited };
-}
-const doSave=async()=>{
-  if(!M) return;
-  const got=await loadSelected('saved'); if(!got) return;
-  const {sel,waited}=got, out=exportPNG(sel);
-  if(EMBED_ORDER){ sendToOrder(); return; }
-  // Phones: share sheet first, but only while the tap is still "live" — after a wait, the save
-  // sheet's own buttons provide a fresh tap.
-  if((touch||inApp) && !waited && canShareFile(out.file)){
-    try{ await navigator.share({files:[out.file],title:'Nuddies'}); return; }
-    catch(e){ if(e&&e.name==='AbortError') return; }
-  }
-  if(touch||inApp){ openSheet(out); return; }
-  // Desktop: direct download of the PNG file.
-  if(saveURL) URL.revokeObjectURL(saveURL);
-  saveURL=URL.createObjectURL(out.blob);
-  const a=document.createElement('a'); a.download=out.name; a.href=saveURL; a.style.display='none';
-  document.body.appendChild(a); a.click(); a.remove();
-};
-// --- Send to The Order -----------------------------------------------------
-// Handshake hand-back. While framed, The Order posts {type:'nuddies-order-hello', v:1, nonce}; only
-// then does the send button appear. The build goes to that one verified origin (never '*') and holds
-// the picture and trait names only: nothing from the account.
-let orderPeer=null, sending=false;
-const orderOrigin=o=>ORDER_ORIGINS.includes(o) || (location.hostname==='localhost' && /^http:\/\/localhost(:\d+)?$/.test(o));
-function showSend(){ const on=!!(M&&orderPeer); $('sendOrder').hidden=!on; $('orderRowM').hidden=!on; }
-addEventListener('message',e=>{
-  if(window.parent===window || e.source!==window.parent || !orderOrigin(e.origin)) return;
-  const d=e.data;
-  if(!d || d.type!=='nuddies-order-hello' || d.v!==1 || typeof d.nonce!=='string' || !/^[\w-]{8,128}$/.test(d.nonce)) return;
-  orderPeer={origin:e.origin, nonce:d.nonce}; showSend();
-});
-const MAX_SEND=8000000;   // characters of the data URL
-const doSend=async()=>{
-  if(!M||!orderPeer||sending) return;
-  sending=true;
-  try{
-    const peer=orderPeer;
-    // Names are read at the same moment as the layers, so they always describe the picture sent.
-    const traits=CATS.map(c=>({ category:c.name, o:c.options[state[c.name]] })).filter(t=>t.o&&t.o.src)
-      .map(t=>({ category:t.category, name:t.o.name }));
-    const got=await loadSelected('sent'); if(!got) return;
-    composite(got.sel);
-    let image=canvas.toDataURL('image/png');
-    if(image.length>MAX_SEND) image=canvas.toDataURL('image/webp',0.92);
-    render();   // the canvas goes back to the current picks if they changed while layers loaded
-    if(image.length>MAX_SEND){ $('status').textContent='Not sent: the picture is too large.'; return; }
-    window.parent.postMessage({type:'nuddies-order-build', v:1, nonce:peer.nonce, image, traits}, peer.origin);
-    $('status').textContent='Sent to The Order.';
-  } finally { sending=false; }
-};
-['sendOrder','sendOrderM'].forEach(id=>{ $(id).onclick=doSend; });
-// --- Reset -----------------------------------------------------------------
-// Clears the build back to a blank goddess (every trait None, base Nu skin: the same look the
-// Atelier opens with) so a new one can be built. One tap, no dialog; for 6 seconds the button
-// turns into Undo and brings the previous look back. Changing any trait ends the Undo window.
-let undoSnap=null, undoT=0;
-function isClean(){ return CATS.every(c=>state[c.name]===0); }
-function setResetLabel(undo){ ['resetAll','resetAllM'].forEach(id=>{ const b=$(id); if(!b) return;
-  b.textContent=undo?'↶ Undo':'↺ Reset'; b.setAttribute('aria-label',undo?'Undo reset':'Reset to a blank Nuddies'); b.classList.toggle('btn--undo',undo); }); }
-const doReset=()=>{ if(!M) return;
-  if(undoSnap){ const s=undoSnap; undoSnap=null; clearTimeout(undoT); setResetLabel(false);
-    CATS.forEach(c=>state[c.name]=s[c.name]); lastStep=null; wantShimmer=true; render(); $('status').textContent='Your Nuddies is back.'; return; }
-  if(isClean()){ $('status').textContent='Already a blank Nuddies. Pick traits to build her.'; return; }
-  undoSnap=snapshot(); CATS.forEach(c=>state[c.name]=0); lastStep=null; wantShimmer=true;
-  document.querySelectorAll('#controls .panel.open').forEach(p=>p.classList.remove('open'));
-  render(); setResetLabel(true); $('status').textContent='Cleared. Build your next Nuddies.';
-  clearTimeout(undoT); undoT=setTimeout(()=>{ undoSnap=null; setResetLabel(false); $('status').textContent=liveText(); },6000);
-};
-['resetAll','resetAllM'].forEach(id=>{const b=$(id); if(b) b.onclick=doReset;});
-['randomAll','randomAllM'].forEach(id=>{const b=$(id); if(b) b.onclick=doRandom;});
-['download','downloadM'].forEach(id=>{const b=$(id); if(b) b.onclick=doSave;});
-if(EMBED_ORDER){ const d=$('download'), m=$('downloadM'); if(d) d.textContent='✓ Use her as my picture'; if(m) m.textContent='✓ Use her'; }
-boot();
-
-/* PWA: offline cache + install. Needs https or localhost; skipped on file://. */
-if('serviceWorker' in navigator && location.protocol!=='file:'){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-}
-let installEvt=null;
-const showInstall=v=>{ $('install').hidden=!v; $('installRowM').hidden=!v; };
-addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; showInstall(true); });
-const doInstall=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(()=>{}); installEvt=null; showInstall(false); };
-$('install').onclick=doInstall; $('installM').onclick=doInstall;
-addEventListener('appinstalled',()=>{ installEvt=null; showInstall(false); });
-</script>
-<script src="accounts.js" defer></script>
-<script src="lookup.js" defer></script>
 </body>
 </html>

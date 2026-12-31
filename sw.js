@@ -1,9 +1,9 @@
-/* Nuddies Atelier service worker — makes index.html an installable, offline-capable PWA.
+/* Nuddies Atelier service worker: makes the three designs an installable, offline-capable PWA.
    Caching strategy (chosen so saves are never stale or lossy):
-   - App shell (index.html, manifest.webmanifest, sw-registered icons): precached; served
-     network-first so a new deploy shows up on the next load; the cached copy is used when
+   - App shell (the three pages with their CSS and JS, manifest.webmanifest, icons): precached; served
+     network-first (revalidated with the server) so a new deploy shows up; the cached copy is used when
      offline or when the network has not answered within 3 seconds (the late answer still
-     updates the cache). Page loads use navigation preload.
+     updates the cache).
    - traits/manifest.json: network-first. When its content changes, the trait-art cache is
      purged, so replaced or renamed art can never be served from an old cache.
    - Trait layers (lossless WebP, PNG fallback) + picker thumbnails: cache-first, on demand. The app only fetches the layers
@@ -12,34 +12,43 @@
      so exports stay pixel-identical to the art.
    - Google Fonts: stale-while-revalidate.
    Bump VERSION only when this file's logic changes; content updates need no bump. */
-const VERSION = 'v4';   // v4: 192px thumbnails, navigation preload, network timeout
+const VERSION = 'v9';   // v8: every design works offline after a first visit to any one; older caches are dropped
 const SHELL = `nuddies-shell-${VERSION}`;
 const ART = `nuddies-art-${VERSION}`;
 const FONTS = `nuddies-fonts-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
+const FIRST_ART = ['layers/Skin/nu.webp', 'thumbs/Skin/nu.webp'];
 const SHELL_FILES = [
-  './', 'index.html', 'accounts.js', 'lookup.js', 'manifest.webmanifest', 'traits/manifest.json',
+  './', 'index.html', 'b/', 'b/index.html', 'c/', 'c/index.html', 'manifest.webmanifest', 'traits/manifest.json', 'icons/v2/nu.svg',
+  'collection/nuddies.json', 'collection.css?v=d70be09bad', 'lookup.js?v=09b235b892', 'install.js?v=87207775a9',
+  'header.css?v=3529e1ea22', 'room.css?v=88d0e82c37', 'room.js?v=2070c440b6', 'b/b.css?v=6a5e8be142', 'b/b.js?v=b1ea011fc8', 'c/c.css?v=5aac4d3893', 'c/c.js?v=5389b57239',
   'icons/v2/icon-192.png', 'icons/v2/icon-512.png', 'icons/v2/icon-1024.png', 'icons/v2/icon-maskable-192.png',
   'icons/v2/icon-maskable-512.png', 'icons/v2/apple-touch-icon.png', 'icons/v2/apple-touch-icon-1024.png', 'icons/v2/favicon-32.png',
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(() => caches.open(ART)).then((c) => c.addAll(FIRST_ART)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
   const keep = new Set([SHELL, ART, FONTS]);
-  e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k))))
-    .then(() => self.registration.navigationPreload && self.registration.navigationPreload.enable())
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const upgrade = keys.some((k) => k.startsWith('nuddies-shell-') && k !== SHELL);
+    await Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)));
+    if (self.registration.navigationPreload) await self.registration.navigationPreload.disable();
+    await self.clients.claim();
+    // Not awaited: a navigation is only answered once activation has finished.
+    if (upgrade) (await self.clients.matchAll({ type: 'window' })).forEach((c) => { c.navigate(c.url).catch(() => {}); });
+  })());
 });
 
 async function networkFirst(event, cacheName, onFresh) {
   const req = event.request;
   const cache = await caches.open(cacheName);
   const network = (async () => {
-    const res = (await event.preloadResponse) || (await fetch(req, { cache: 'no-cache' }));
+    const res = await fetch(req, { cache: 'no-cache' });
     if (res.ok) {
       if (onFresh) await onFresh(res.clone(), await cache.match(req));
       await cache.put(req, res.clone());
@@ -113,7 +122,11 @@ self.addEventListener('fetch', (e) => {
              ((rel.startsWith('layers/') || rel.startsWith('thumbs/')) && rel.toLowerCase().endsWith('.webp'))) {
     e.respondWith(cacheFirst(req, ART));
   } else if (req.mode === 'navigate') {
-    e.respondWith(networkFirst(e, SHELL).catch(() => caches.match('index.html')));
+    // Offline and not cached under this address: answer with the design the address belongs to.
+    const dir = /^(b|c)(\/|$)/.exec(rel);
+    // The design's own folder must not redirect to itself when it is missing from the cache.
+    const away = dir && rel !== dir[1] + '/';
+    e.respondWith(networkFirst(e, SHELL).catch(() => (away ? Response.redirect(new URL(dir[1] + '/', scope).href) : dir ? Response.error() : caches.match('index.html'))));
   } else {
     e.respondWith(networkFirst(e, SHELL));
   }
