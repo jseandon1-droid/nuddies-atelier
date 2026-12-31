@@ -12,7 +12,7 @@
      so exports stay pixel-identical to the art.
    - Google Fonts: stale-while-revalidate.
    Bump VERSION only when this file's logic changes; content updates need no bump. */
-const VERSION = 'v8';   // v8: every design works offline after a first visit to any one; older caches are dropped
+const VERSION = 'v9';   // v8: every design works offline after a first visit to any one; older caches are dropped
 const SHELL = `nuddies-shell-${VERSION}`;
 const ART = `nuddies-art-${VERSION}`;
 const FONTS = `nuddies-fonts-${VERSION}`;
@@ -124,7 +124,9 @@ self.addEventListener('fetch', (e) => {
   } else if (req.mode === 'navigate') {
     // Offline and not cached under this address: answer with the design the address belongs to.
     const dir = /^(b|c)(\/|$)/.exec(rel);
-    e.respondWith(networkFirst(e, SHELL).catch(() => (dir ? Response.redirect(new URL(dir[1] + '/', scope).href) : caches.match('index.html'))));
+    // The design's own folder must not redirect to itself when it is missing from the cache.
+    const away = dir && rel !== dir[1] + '/';
+    e.respondWith(networkFirst(e, SHELL).catch(() => (away ? Response.redirect(new URL(dir[1] + '/', scope).href) : dir ? Response.error() : caches.match('index.html'))));
   } else {
     e.respondWith(networkFirst(e, SHELL));
   }
