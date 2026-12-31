@@ -73,6 +73,8 @@ canvas{display:block;}
 .art{position:relative;display:block;width:100%;aspect-ratio:1;background:radial-gradient(70% 70% at 50% 55%,#6a6178,#322c3f);}
 .card:focus-visible,.cell:focus-visible{outline-offset:1px;}
 .art img,.art canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+/* A thumbnail standing in is never stretched past its own pixels. */
+.art img,.cell img{margin:auto;max-width:var(--thumbmax,96px);max-height:var(--thumbmax,96px);}
 .art .none{position:absolute;inset:0;display:grid;place-items:center;font-family:"Cinzel",serif;font-size:26px;color:var(--ivory);}
 .name{display:flex;align-items:center;justify-content:center;height:40px;padding:0 6px;font-family:"Cormorant Garamond",serif;font-size:16px;line-height:1.05;text-align:center;overflow:hidden;}
 .grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,var(--cell,64px));justify-content:center;gap:6px;grid-auto-rows:max-content;align-content:start;padding:4px;}
@@ -97,7 +99,7 @@ body[data-view="reveal"] .stagebox{flex:none;min-height:0;height:clamp(174px,cal
 .traits span{display:block;font-family:"Cormorant Garamond",serif;font-size:16px;line-height:1.15;overflow-wrap:anywhere;}
 .actions{position:sticky;bottom:0;z-index:5;margin:auto 0 0;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 max(8px,var(--safe-b));background:var(--void);border-top:1px solid var(--line);}
 .actions>*{width:min(420px,100%);}
-.more{display:flex;align-items:center;gap:8px;}
+.more{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;}
 .more .btn{flex:1 1 auto;min-height:44px;padding:4px 6px;letter-spacing:.08em;white-space:nowrap;}
 .more .link{flex:none;}
 .status{margin:0;text-align:center;font-size:12px;color:var(--mauve);}
@@ -107,7 +109,7 @@ body[data-view="reveal"] .stagebox{flex:none;min-height:0;height:clamp(174px,cal
 .sheet{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(5,4,8,.88);
   padding:max(12px,var(--safe-t)) max(12px,var(--safe-r)) max(12px,var(--safe-b)) max(12px,var(--safe-l));}
 .card-sheet{width:min(440px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;text-align:center;background:var(--obsidian);border:1px solid var(--line);border-radius:4px;}
-.card-sheet img{width:min(100%,calc(100 * var(--vh) - 340px - var(--safe-t) - var(--safe-b)));height:auto;aspect-ratio:1;align-self:center;flex:none;-webkit-touch-callout:default;user-select:auto;}
+.card-sheet img{max-width:calc(var(--artmax) - 12px);width:min(100%,calc(100 * var(--vh) - 340px - var(--safe-t) - var(--safe-b)));height:auto;aspect-ratio:1;align-self:center;flex:none;-webkit-touch-callout:default;user-select:auto;}
 .hint{margin:4px 0 0;font-family:"Cormorant Garamond",serif;font-size:18px;}
 .meta{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);}
 
@@ -151,7 +153,7 @@ html.p570 #introPane .btn{letter-spacing:.06em;}
 html.p570 .actions{gap:6px;padding-top:6px;}
 html.p570 .actions>.btn{min-height:44px;}
 
-html.p500 body[data-view="step"] main{display:grid;grid-template-columns:minmax(174px,1fr) 120px;grid-template-rows:auto minmax(130px,1fr) auto auto auto;column-gap:6px;}
+html.p500 body[data-view="step"] main{display:grid;grid-template-columns:minmax(0,1fr) 120px;grid-template-rows:auto minmax(130px,1fr) auto auto auto;column-gap:6px;}
 html.p500 body[data-view="step"] #stepPane{display:contents;}
 html.p500 body[data-view="step"] .stagebox{grid-column:1;grid-row:1/3;}
 html.p500 body[data-view="step"] .head{grid-column:2;grid-row:1;padding:4px 0 0;min-width:0;}
@@ -210,3 +212,10 @@ html.p500 body[data-view="step"] .status{grid-column:1/-1;grid-row:5;}
 html.p500 body[data-view="step"] .status:not(:empty){padding:0;line-height:14px;}
 @media(orientation:landscape) and (max-height:500px){body[data-view="step"] .status:not(:empty){padding:0;line-height:14px;}}
 @media(max-width:380px){.tools .link{letter-spacing:.08em;}.count{letter-spacing:0;}.toolend{gap:8px;}}
+
+/* Narrower than any phone: only a frame gets here. */
+@media(max-width:299px){
+  .bar{gap:6px;}
+  .bar .btn{min-width:0;padding:10px 4px;letter-spacing:.06em;}
+  .actions{position:static;}
+}

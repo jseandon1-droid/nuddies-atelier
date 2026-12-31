@@ -16,6 +16,7 @@ else { $('brandHome').removeAttribute('href'); $('brandHome').removeAttribute('a
 // The art is 1000 px: never lay it out larger than that many device pixels.
 const setArtMax=()=>{ const s=document.documentElement.style, r=devicePixelRatio||1;
   s.setProperty('--artmax',Math.floor(1000/r)+'px');
+  s.setProperty('--thumbmax',Math.floor(192/r)+'px');
   s.setProperty('--cell',(innerHeight<600?64:Math.max(64,Math.min(88,Math.floor(192/r))))+'px'); };   // thumbs are 192 px
 setArtMax();
 

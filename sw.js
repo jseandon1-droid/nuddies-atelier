@@ -12,16 +12,16 @@
      so exports stay pixel-identical to the art.
    - Google Fonts: stale-while-revalidate.
    Bump VERSION only when this file's logic changes; content updates need no bump. */
-const VERSION = 'v7';   // v7: Collection lookup and Install App in all three designs; older caches are dropped
+const VERSION = 'v8';   // v8: every design works offline after a first visit to any one; older caches are dropped
 const SHELL = `nuddies-shell-${VERSION}`;
 const ART = `nuddies-art-${VERSION}`;
 const FONTS = `nuddies-fonts-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 const FIRST_ART = ['layers/Skin/nu.webp', 'thumbs/Skin/nu.webp'];
 const SHELL_FILES = [
-  './', 'index.html', 'b/', 'c/', 'manifest.webmanifest', 'traits/manifest.json', 'icons/v2/nu.svg',
-  'collection/nuddies.json', 'collection.css?v=f11cebd3c0', 'lookup.js?v=5cb22fd971', 'install.js?v=87207775a9',
-  'header.css?v=3529e1ea22', 'room.css?v=68e79d8b07', 'room.js?v=2070c440b6', 'b/b.css?v=f09d86e50e', 'b/b.js?v=c214fd57e0', 'c/c.css?v=54a2b93e81', 'c/c.js?v=73de545a86',
+  './', 'index.html', 'b/', 'b/index.html', 'c/', 'c/index.html', 'manifest.webmanifest', 'traits/manifest.json', 'icons/v2/nu.svg',
+  'collection/nuddies.json', 'collection.css?v=d70be09bad', 'lookup.js?v=09b235b892', 'install.js?v=87207775a9',
+  'header.css?v=3529e1ea22', 'room.css?v=88d0e82c37', 'room.js?v=2070c440b6', 'b/b.css?v=6a5e8be142', 'b/b.js?v=b1ea011fc8', 'c/c.css?v=5aac4d3893', 'c/c.js?v=5389b57239',
   'icons/v2/icon-192.png', 'icons/v2/icon-512.png', 'icons/v2/icon-1024.png', 'icons/v2/icon-maskable-192.png',
   'icons/v2/icon-maskable-512.png', 'icons/v2/apple-touch-icon.png', 'icons/v2/apple-touch-icon-1024.png', 'icons/v2/favicon-32.png',
 ];
@@ -122,7 +122,9 @@ self.addEventListener('fetch', (e) => {
              ((rel.startsWith('layers/') || rel.startsWith('thumbs/')) && rel.toLowerCase().endsWith('.webp'))) {
     e.respondWith(cacheFirst(req, ART));
   } else if (req.mode === 'navigate') {
-    e.respondWith(networkFirst(e, SHELL).catch(() => caches.match('index.html')));
+    // Offline and not cached under this address: answer with the design the address belongs to.
+    const dir = /^(b|c)(\/|$)/.exec(rel);
+    e.respondWith(networkFirst(e, SHELL).catch(() => (dir ? Response.redirect(new URL(dir[1] + '/', scope).href) : caches.match('index.html'))));
   } else {
     e.respondWith(networkFirst(e, SHELL));
   }

@@ -80,7 +80,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:2px;box
 .status{position:absolute;left:12px;right:12px;bottom:70px;margin:0;padding:8px 12px;text-align:center;font-size:12px;
   background:var(--obsidian-2);border:1px solid var(--line);border-radius:3px;pointer-events:none;z-index:2;}
 .status:empty{opacity:0;border:0;padding:0;}
-.finish{display:flex;gap:8px;flex:none;padding:8px 12px 10px;border-top:1px solid var(--line);}
+.finish{display:flex;flex-wrap:wrap;gap:8px;flex:none;padding:8px 12px 10px;border-top:1px solid var(--line);}
 .finish .btn{flex:1;white-space:nowrap;padding:8px 6px;}
 .finish .quiet{flex:0 0 auto;padding:8px 14px;}
 @media(max-width:420px){.finish .btn{letter-spacing:.08em;}}
@@ -149,3 +149,6 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:2px;box
   .finish{grid-area:finish;background:var(--obsidian);padding-top:4px;padding-bottom:4px;}
   .status{bottom:60px;}
 }
+
+/* A very short frame (The Order on a phone held sideways): the three actions stay on one row. */
+@media(max-height:360px){.finish{padding:4px 8px 6px;gap:6px;}.finish .btn,.finish .quiet{padding:8px 4px;letter-spacing:.02em;}}

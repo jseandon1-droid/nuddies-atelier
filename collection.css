@@ -26,7 +26,8 @@ body.nu-collection .sheet{z-index:110;}
 #colView .nu-q::placeholder{color:var(--mauve);font-style:italic;opacity:1;}
 #colView .nu-q::-webkit-search-cancel-button{display:none;}
 #colView .nu-tabs{display:flex;gap:8px;margin-top:10px;}
-#colView .nu-tabs .nu-btn{flex:1;padding:11px 4px;white-space:nowrap;font-size:11px;letter-spacing:.1em;}
+#colView .nu-tabs .nu-btn{flex:1 1 auto;min-width:0;padding:11px 4px;white-space:nowrap;font-size:11px;letter-spacing:.1em;}
+@media(max-width:359px){#colView .nu-tabs{gap:6px;}#colView .nu-tabs .nu-btn{padding:11px 2px;font-size:10.5px;letter-spacing:.02em;}}
 #colView .nu-count{margin:10px 2px 12px;min-height:19px;color:var(--mauve);font-size:12px;line-height:1.6;}
 #colView .nu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 #colView .nu-card{display:block;width:100%;margin:0;padding:0;overflow:hidden;text-align:left;color:inherit;border:1px solid var(--line);border-radius:3px;background:var(--obsidian);}

@@ -98,6 +98,8 @@ h2:focus{outline:0;}
 .card[aria-selected="true"]{opacity:1;border-color:var(--gold-bright);box-shadow:inset 0 0 0 1px var(--gold-bright);}
 .art{position:relative;display:block;width:100%;aspect-ratio:1;background:radial-gradient(70% 70% at 50% 55%,#6a6178,#322c3f);}
 .art img,.art canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+/* A thumbnail standing in is never stretched past its own pixels. */
+.art img,.cell img{margin:auto;max-width:var(--thumbmax,96px);max-height:var(--thumbmax,96px);}
 .art .none{position:absolute;inset:0;display:grid;place-items:center;font-family:"Cinzel",serif;font-size:22px;color:var(--ivory);}
 .name{display:flex;align-items:center;justify-content:center;height:var(--name);padding:0 4px;font-family:"Cormorant Garamond",serif;font-size:15px;line-height:1.1;text-align:center;overflow:hidden;overflow-wrap:anywhere;}
 .name.long{font-size:13px;}

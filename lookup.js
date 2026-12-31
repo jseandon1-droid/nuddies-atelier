@@ -77,8 +77,9 @@
     Promise.resolve(CFG.src(it, kind)).then((u) => { if (gen == null || gen === paintGen) img.src = u; }).catch(() => {});
   }
   // Grid card: srcset/sizes so the browser picks the smallest source that is still sharp.
-  // Follows .nu-grid's columns: two on phones, then four, then five, capped by the 1100px page.
-  const GRID_SIZES = '(max-width: 860px) calc(50vw - 21px), (max-width: 950px) calc(25vw - 22px), (max-width: 1099px) calc(20vw - 21px), 199px';
+  // Follows .nu-grid's columns in collection.css: two on phones, then as many 168px columns as fit
+  // (never wider than 230px; five of 204px at the 1100px page). Never declare less than what is drawn.
+  const GRID_SIZES = '(max-width: 559px) calc(50vw - 19px), (max-width: 1099px) 230px, 204px';
   function paintCard(img, it, gen) {
     Promise.all([CFG.src(it, 'thumb'), CFG.src(it, 'art')]).then(([t, a]) => {
       if (gen !== paintGen) return;
